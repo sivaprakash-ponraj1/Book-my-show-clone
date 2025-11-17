@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Events – BookMyShow Clone</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #121212;
+    color: white;
+  }
+
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: #1f1f1f;
+    position: relative;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  }
+  .navbar .logo {
+    font-size: 24px;
+    color: #f55;
+    font-weight: bold;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .navbar .search-container {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50%;
+    max-width: 600px;
+  }
+  .navbar input {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    border-radius: 20px;
+    border: none;
+    background-color: #2a2a2a;
+    color: white;
+    outline: none;
+    transition: 0.3s ease;
+  }
+  .navbar input:focus {
+    background-color: #333;
+    box-shadow: 0 0 8px #f55;
+  }
+
+  .search-results {
+    position: absolute;
+    top: 45px;
+    left: 0;
+    width: 100%;
+    background: #1f1f1f;
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+  .search-results button {
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 10px 15px;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+  .search-results button:hover {
+    background: #333;
+  }
+
+  .menu {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    background: #181818;
+    padding: 10px 0;
+    flex-wrap: wrap;
+  }
+  .menu button {
+    background: none;
+    border: none;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+    padding: 0 10px;
+    text-decoration: none;
+    font-size: 16px;
+  }
+  .menu button:hover,
+  .menu button:active {
+    color: #ff4e4e;
+    border-bottom: 2px solid #ff4e4e;
+    font-weight: bold;
+  }
+
+  main {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 16px;
+  }
+  main h2 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 20px;
+    color: #f55;
+  }
+
+  .event-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+
+  .event-card {
+    background: #1f1f1f;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    text-align: center;
+  }
+  .event-card:hover {
+    transform: translateY(-5px) scale(1.03);
+    box-shadow: 0 6px 20px rgba(255, 78, 78, 0.6);
+  }
+  .event-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+  .event-card h3 {
+    margin: 10px 0 5px;
+    font-size: 20px;
+    color: #fff;
+  }
+  .event-card p {
+    margin: 0 0 5px;
+    font-size: 14px;
+    color: #ccc;
+  }
+  .event-time {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: #ffa500;
+  }
+  .book-btn {
+    display: inline-block;
+    margin-bottom: 15px;
+    background: #f55;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s ease;
+  }
+  .book-btn:hover {
+    background: #ff7777;
+  }
+
+  .highlight {
+    background-color: #ff4e4e33 !important;
+    box-shadow: 0 0 15px #ff4e4e !important;
+  }
+
+  footer {
+    background-color: #1c1c1c;
+    color: #ccc;
+    padding: 30px;
+    text-align: center;
+    font-size: 14px;
+  }
+
+  .filter-btns {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .filter-btns button {
+    margin: 5px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 20px;
+    background-color: #2a2a2a;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .filter-btns button:hover {
+    background-color: #f55;
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo" onclick="location.href='index1.html'">BookMyShow</div>
+  <div class="search-container">
+    <input type="text" placeholder="Search for Events"
+           id="search-box"
+           oninput="showSuggestions(this.value)"
+           onblur="hideSuggestions()"
+           onfocus="showSuggestions(this.value)" />
+    <div class="search-results" id="search-results"></div>
+  </div>
+  <div class="nav-right">
+    <span class="location" id="user-location">📍 Detecting...</span>
+  </div>
+</header>
+
+<nav class="menu">
+  <button onclick="location.href='movies.html'">Movies</button>
+  <button onclick="location.href='stream.html'">Stream</button>
+  <button onclick="location.href='events.html'">Events</button>
+  <button onclick="location.href='activities.html'">Activities</button>
+</nav>
+
+<main>
+  <h2>Upcoming Events</h2>
+
+  <div class="filter-btns">
+    <button onclick="filterEvents('all')">All</button>
+    <button onclick="filterEvents('music')">Music</button>
+    <button onclick="filterEvents('food')">Food</button>
+    <button onclick="filterEvents('art')">Art</button>
+    <button onclick="filterEvents('comedy')">Comedy</button>
+    <button onclick="filterEvents('workshop')">Workshop</button>
+    <button onclick="filterEvents('theatre')">Theatre</button>
+    <button onclick="filterEvents('other')">Other</button>
+  </div>
+
+  <div class="event-container" id="event-container">
+    <!-- Row 1 -->
+    <div class="event-card music">
+      <img src="All images/music concert.jpg" alt="Music Concert" />
+      <h3>Music Concert</h3>
+      <p>Experience the best of live music.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Shri Plus Tirumana Mahal, Perundurai West</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 7:00 PM - 10:00 PM</p>
+      <a href="eventbooking.html?event=Music Concert" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card food">
+      <img src="All images/Food Festival.jpg" alt="Food Festival" />
+      <h3>Food Festival</h3>
+      <p>A delicious journey awaits you.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Sree Mahal, Perundurai HO</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 12:00 PM - 6:00 PM</p>
+      <a href="eventbooking.html?event=Food Festival" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card art">
+      <img src="All images/Art Exhibition.jpg" alt="Art Exhibition" />
+      <h3>Art Exhibition</h3>
+      <p>Discover stunning artworks.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Sakthi Thirumana Mandapam, Main Road, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 10:00 AM - 5:00 PM</p>
+      <a href="eventbooking.html?event=Art Exhibition" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card comedy">
+      <img src="All images/Comedy Night.jpg" alt="Comedy Night" />
+      <h3>Comedy Night</h3>
+      <p>Laugh out loud with top comedians.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Kalai Thirumana Mandapam, Perundurai West</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 8:00 PM - 11:00 PM</p>
+      <a href="eventbooking.html?event=Comedy Night" class="book-btn">Book Now</a>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="event-card workshop">
+      <img src="All images/Dance Workshop.jpg" alt="Dance Workshop" />
+      <h3>Dance Workshop</h3>
+      <p>Learn moves from the pros.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Di Mahal, Nallampatti, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 3:00 PM - 5:00 PM</p>
+      <a href="eventbooking.html?event=Dance Workshop" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card theatre">
+      <img src="All images/Theatre Play.jpeg" alt="Theatre Play" />
+      <h3>Theatre Play</h3>
+      <p>Drama, emotion, and live acting.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Perundurai Cultural Hall, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 6:00 PM - 9:00 PM</p>
+      <a href="eventbooking.html?event=Theatre Play" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card music">
+      <img src="All images/Jazz Night.jpeg" alt="Jazz Night" />
+      <h3>Jazz Night</h3>
+      <p>Relax with smooth jazz melodies.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Green Park Hotel, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 8:00 PM - 10:30 PM</p>
+      <a href="eventbooking.html?event=Jazz Night" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card art">
+      <img src="All images/Book Fair.jpeg" alt="Book Fair" />
+      <h3>Book Fair</h3>
+      <p>Explore new books and authors.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Town Hall, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 9:00 AM - 5:00 PM</p>
+      <a href="eventbooking.html?event=Book Fair" class="book-btn">Book Now</a>
+    </div>
+
+    <!-- Row 3 -->
+    <div class="event-card food">
+      <img src="All images/Wine Tasting.jpeg" alt="Wine Tasting" />
+      <h3>Wine Tasting</h3>
+      <p>Experience the finest wines.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Vineyard Cafe, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 2:00 PM - 6:00 PM</p>
+      <a href="eventbooking.html?event=Wine Tasting" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card workshop food">
+      <img src="All images/Cooking Workshop.webp" alt="Cooking Workshop" />
+      <h3>Cooking Workshop</h3>
+      <p>Learn from top chefs.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Culinary Studio, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 11:00 AM - 2:00 PM</p>
+      <a href="eventbooking.html?event=Cooking Workshop" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card workshop art">
+      <img src="All images/Photography Workshop.jpeg" alt="Photography Workshop" />
+      <h3>Photography Workshop</h3>
+      <p>Capture moments like a pro.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Lens Studio, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 4:00 PM - 7:00 PM</p>
+      <a href="eventbooking.html?event=Photography Workshop" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card comedy">
+      <img src="All images/Poetry Slam.jpeg" alt="Poetry Slam" />
+      <h3>Poetry Slam</h3>
+      <p>Words, rhythm, and emotion.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Art Cafe, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 5:00 PM - 7:30 PM</p>
+      <a href="eventbooking.html?event=Poetry Slam" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card other">
+      <img src="All images/Charity Event.jpeg" alt="Charity Event" />
+      <h3>Charity Event</h3>
+      <p>Support a noble cause.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Community Hall, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 10:00 AM - 3:00 PM</p>
+      <a href="eventbooking.html?event=Charity Event" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card other">
+      <img src="All images/Tech Meetup.jpeg" alt="Tech Meetup" />
+      <h3>Tech Meetup</h3>
+      <p>Network with innovators.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Innovation Hub, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 3:00 PM - 6:00 PM</p>
+      <a href="eventbooking.html?event=Tech Meetup" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card workshop">
+      <img src="All images/Yoga Session.jpeg" alt="Yoga Session" />
+      <h3>Yoga Session</h3>
+      <p>Find peace and mindfulness.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Yoga Center, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 6:00 AM - 7:30 AM</p>
+      <a href="eventbooking.html?event=Yoga Session" class="book-btn">Book Now</a>
+    </div>
+
+    <!-- Row 4 -->
+    <div class="event-card comedy">
+      <img src="All images/Standup Comedy.jpeg" alt="Standup Comedy" />
+      <h3>Standup Comedy</h3>
+      <p>Laugh till your stomach hurts.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Funny Hall, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 8:00 PM - 10:30 PM</p>
+      <a href="eventbooking.html?event=Standup Comedy" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card music">
+      <img src="All images/Live Band.jpeg" alt="Live Band" />
+      <h3>Live Band</h3>
+      <p>Groove to live music.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Open Air Stage, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 7:30 PM - 10:00 PM</p>
+      <a href="eventbooking.html?event=Live Band" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card other">
+      <img src="All images/Fitness Challenge.jpeg" alt="Fitness Challenge" />
+      <h3>Fitness Challenge</h3>
+      <p>Push your limits.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Sports Complex, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 6:00 AM - 9:00 AM</p>
+      <a href="eventbooking.html?event=Fitness Challenge" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card other">
+      <img src="All images/Cinema Festival.jpeg" alt="Cinema Festival" />
+      <h3>Cinema Festival</h3>
+      <p>Experience amazing films.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Film Hall, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 11:00 AM - 9:00 PM</p>
+      <a href="eventbooking.html?event=Cinema Festival" class="book-btn">Book Now</a>
+    </div>
+    <div class="event-card art">
+      <img src="All images/Craft Fair.jpeg" alt="Craft Fair" />
+      <h3>Craft Fair</h3>
+      <p>Handmade art and crafts.</p>
+      <p class="event-location"><span style="color:#00ff00;">Location:</span> Exhibition Center, Perundurai</p>
+      <p class="event-time"><span style="color:#00ff00;">Time:</span> 10:00 AM - 6:00 PM</p>
+      <a href="eventbooking.html?event=Craft Fair" class="book-btn">Book Now</a>
+    </div>
+  </div>
+</main>
+
+<footer>&copy; 2025 BookMyShow Clone. All rights reserved.</footer>
+
+<script>
+  window.onload = function () {
+    const userLocationEl = document.getElementById("user-location");
+    const savedCity = localStorage.getItem("userCity");
+
+    if (savedCity) {
+      userLocationEl.innerText = "📍 " + savedCity;
+    } else if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(showPosition, showError);
+    } else {
+      userLocationEl.innerText = "📍 Location not supported";
+    }
+
+    function showPosition(position) {
+      let lat = position.coords.latitude;
+      let lon = position.coords.longitude;
+      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+        .then(res => res.json())
+        .then(data => {
+          let city = data.address.city || data.address.town || data.address.village || data.address.county || "Your City";
+          userLocationEl.innerText = "📍 " + city;
+          localStorage.setItem("userCity", city);
+        })
+        .catch(() => userLocationEl.innerText = "📍 Unable to get location");
+    }
+
+    function showError() {
+      userLocationEl.innerText = "📍 Location unavailable";
+    }
+  };
+
+  function filterEvents(category) {
+    const cards = document.querySelectorAll('.event-card');
+    cards.forEach(card => {
+      if(category === 'all' || card.classList.contains(category)) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  const events = [
+    "Music Concert","Food Festival","Art Exhibition","Comedy Night","Dance Workshop",
+    "Theatre Play","Jazz Night","Book Fair","Wine Tasting","Cooking Workshop",
+    "Photography Workshop","Poetry Slam","Charity Event","Tech Meetup","Yoga Session",
+    "Standup Comedy","Live Band","Fitness Challenge","Cinema Festival","Craft Fair"
+  ];
+
+  function showSuggestions(query) {
+    const resultsBox = document.getElementById("search-results");
+    resultsBox.innerHTML = "";
+    if (!query) {
+      resultsBox.style.display = "none";
+      return;
+    }
+    const matches = events.filter(event => event.toLowerCase().includes(query.toLowerCase()));
+    if (matches.length > 0) {
+      matches.forEach(item => {
+        const btn = document.createElement("button");
+        btn.textContent = item;
+        btn.onclick = () => {
+          document.getElementById("search-box").value = item;
+          resultsBox.style.display = "none";
+          scrollToEvent(item);
+        };
+        resultsBox.appendChild(btn);
+      });
+      resultsBox.style.display = "flex";
+    } else {
+      resultsBox.style.display = "none";
+    }
+  }
+
+  function hideSuggestions() {
+    setTimeout(() => {
+      document.getElementById("search-results").style.display = "none";
+    }, 200);
+  }
+
+  function scrollToEvent(title) {
+    const cards = document.querySelectorAll(".event-card");
+    cards.forEach(card => card.classList.remove("highlight"));
+    for (let card of cards) {
+      const h3 = card.querySelector("h3");
+      if (h3 && h3.innerText.trim() === title) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("highlight");
+        setTimeout(() => card.classList.remove("highlight"), 1500);
+        break;
+      }
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">Movies – BookMyShow Clone</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #121212;
+      color: white;
+    }
+
+    
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: #1f1f1f;
+      position: relative;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+    .navbar .logo {
+      font-size: 24px;
+      color: #f55;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    
+    .navbar .search-container {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50%;
+      max-width: 600px;
+    }
+    .navbar input {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      border-radius: 20px;
+      border: none;
+      background-color: #2a2a2a;
+      color: white;
+      outline: none;
+      transition: 0.3s ease;
+    }
+    .navbar input:focus {
+      background-color: #333;
+      box-shadow: 0 0 8px #f55;
+    }
+
+    .navbar .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    
+    .search-results {
+      position: absolute;
+      top: 45px;
+      left: 0;
+      width: 100%;
+      background: #1f1f1f;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+    .search-results button {
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 10px 15px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+    .search-results button:hover {
+      background: #333;
+    }
+
+    .menu {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      background: #181818;
+      padding: 10px 0;
+    }
+    .menu button {
+      background: none;
+      border: none;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+      padding: 0 10px;
+      text-decoration: none;
+    }
+    .menu button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-bottom: 2px solid transparent;
+      transition: 0.3s ease;
+    }
+
+    .menu button:hover,
+    .menu button.active {
+      color: #ff4e4e;
+      border-bottom: 2px solid #ff4e4e;
+      font-weight: bold;
+    }
+
+   
+    .content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      text-align: left;
+      display: flex;
+      gap: 20px;
+    }
+
+    .filters {
+      width: 250px;
+      flex-shrink: 0;
+      padding: 20px;
+      background: #1f1f1f;
+      border-radius: 8px;
+    }
+    .filters h2 {
+      font-size: 20px;
+      margin-top: 0;
+      color: #fff;
+    }
+    .filter-section {
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #333;
+    }
+    .filter-section:last-child {
+      border-bottom: none;
+    }
+    .filter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      cursor: pointer;
+    }
+    .filter-header h3 {
+      font-size: 16px;
+      margin: 0;
+      color: #ccc;
+    }
+    .clear-filter {
+      font-size: 12px;
+      color: #f55;
+      cursor: pointer;
+    }
+    .filter-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-options button {
+      background: #282828;
+      border: 1px solid #444;
+      color: #fff;
+      border-radius: 20px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .filter-options button:hover {
+      background: #383838;
+      border-color: #f55;
+    }
+    .filter-options button.selected {
+      background: #f55;
+      border-color: #f55;
+    }
+
+    
+    .movies {
+      flex-grow: 1;
+      padding: 20px 0;
+    }
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .movie-card {
+  background-color: #1e1e1e;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.movie-card:hover {
+ transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 6px 20px rgba(255, 78, 78, 0.6);
+}
+
+
+    
+    .movie-card .image-container {
+      width: 100%;
+      height: 300px;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    .movie-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+    .movie-card h3 {
+      margin: 10px 0 5px;
+    }
+    .movie-card p {
+      margin: 0;
+      font-size: 0.9em;
+      color: #ccc;
+    }
+    .movie-card .theatre {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #bbb;
+    }
+
+    
+    footer {
+      background-color: #1c1c1c;
+      color: #ccc;
+      padding: 30px;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo" onclick="location.href='index1.html'">BookMyShow</div>
+    
+    <div class="search-container">
+      <input type="text" placeholder="Search for Movies"
+             id="search-box"
+             oninput="showSuggestions(this.value)"
+             onblur="hideSuggestions()"
+             onfocus="showSuggestions(this.value)" />
+      <div class="search-results" id="search-results"></div>
+    </div>
+
+    <div class="nav-right">
+      <span class="location" id="user-location">📍 Detecting...</span>
+    </div>
+  </header>
+
+  <nav class="menu">
+    <button type="button"onclick="location.href='movies.html' ">Movies</button>
+    <button type="button" onclick="location.href='stream.html'">Stream</button>
+    <button type="button" onclick="location.href='events.html'">Events</button>
+
+    <button type="button" onclick="location.href='activities.html'">Activities</button>
+  </nav>
+
+  <main class="content">
+    <aside class="filters">
+      <h2>Filters</h2>
+
+      <div class="filter-section">
+        <div class="filter-header" onclick="toggleFilter(this)">
+          <h3>Language</h3>
+          <span class="clear-filter" onclick="clearFilter('language', event)">Clear</span>
+        </div>
+        <div class="filter-options" data-filter-group="language">
+          <button onclick="applyFilter(this)">Hindi</button>
+          <button onclick="applyFilter(this)">Tamil</button>
+          <button onclick="applyFilter(this)">English</button>
+          <button onclick="applyFilter(this)">Malayalam</button>
+          <button onclick="applyFilter(this)">Bengali</button>
+          <button onclick="applyFilter(this)">Japanese</button>
+          <button onclick="applyFilter(this)">Kannada</button>
+          <button onclick="applyFilter(this)">Telugu</button>
+          <button onclick="applyFilter(this)">Marathi</button>
+          <button onclick="applyFilter(this)">Odia</button>
+          <button onclick="applyFilter(this)">Punjabi</button>
+          <button onclick="applyFilter(this)">Bhojpuri</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-header" onclick="toggleFilter(this)">
+          <h3>Genre</h3>
+          <span class="clear-filter" onclick="clearFilter('genre', event)">Clear</span>
+        </div>
+        <div class="filter-options" data-filter-group="genre">
+          <button onclick="applyFilter(this)">Action</button>
+          <button onclick="applyFilter(this)">Adventure</button>
+          <button onclick="applyFilter(this)">Sci-Fi</button>
+          <button onclick="applyFilter(this)">Crime</button>
+          <button onclick="applyFilter(this)">Drama</button>
+          <button onclick="applyFilter(this)">Thriller</button>
+          <button onclick="applyFilter(this)">Romantic</button>
+          <button onclick="applyFilter(this)">Comedy</button>
+          <button onclick="applyFilter(this)">Mystery</button>
+          <button onclick="applyFilter(this)">Anime</button>
+          <button onclick="applyFilter(this)">Devotional</button>
+          <button onclick="applyFilter(this)">Horror</button>
+          <button onclick="applyFilter(this)">Sports</button>
+          <button onclick="applyFilter(this)">Suspense</button>
+          <button onclick="applyFilter(this)">Family</button>
+          <button onclick="applyFilter(this)">Fantasy</button>
+          <button onclick="applyFilter(this)">Historical</button>
+          <button onclick="applyFilter(this)">Musical</button>
+          <button onclick="applyFilter(this)">Period</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-header" onclick="toggleFilter(this)">
+          <h3>Format</h3>
+          <span class="clear-filter" onclick="clearFilter('format', event)">Clear</span>
+        </div>
+        <div class="filter-options" data-filter-group="format">
+          <button onclick="applyFilter(this)">2D</button>
+          <button onclick="applyFilter(this)">4DX</button>
+          <button onclick="applyFilter(this)">IMAX 2D</button>
+          <button onclick="applyFilter(this)">MX4D</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-header" onclick="toggleFilter(this)">
+          <h3>Release Month</h3>
+          <span class="clear-filter" onclick="clearFilter('month', event)">Clear</span>
+        </div>
+        <div class="filter-options" data-filter-group="month">
+          <button onclick="applyFilter(this)">Sep 2025</button>
+          <button onclick="applyFilter(this)">Oct 2025</button>
+          <button onclick="applyFilter(this)">Nov 2025</button>
+          <button onclick="applyFilter(this)">Dec 2025</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="movies">
+      <h1>All Movies</h1>
+      <div class="movie-grid" id="movie-grid">
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2025 BookMyShow Clone. All rights reserved.</footer>
+
+  <script>
+    const moviesData = [
+      {
+        id: "spiderman",
+        name: "Spider-Man: No Way Home",
+        genres: ["Action", "Adventure", "Sci-Fi"],
+        language: "English",
+        formats: ["2D", "IMAX 2D"],
+        month: "Sep 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/spider img.jpg",
+        theatre: "Nallappas Theatre, Perundurai"
+      },
+      {
+        id: "batman",
+        name: "The Batman",
+        genres: ["Action", "Crime", "Drama"],
+        language: "English",
+        formats: ["2D", "4DX"],
+        month: "Sep 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/batman.jpg",
+        theatre: "Mahalakshmi Theatre, Perundurai"
+      },
+      {
+        id: "dune",
+        name: "Dune: Part Two",
+        genres: ["Action", "Adventure", "Drama", "Sci-Fi"],
+        language: "English",
+        formats: ["2D", "IMAX 2D"],
+        month: "Oct 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/dune 2.jpg",
+        theatre: "Cosmo Cinema, Perundurai"
+      },
+      {
+        id: "avengers",
+        name: "Avengers: Endgame",
+        genres: ["Action", "Adventure", "Sci-Fi"],
+        language: "English",
+        formats: ["2D", "MX4D"],
+        month: "Oct 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/avengers.jpg",
+        theatre: "Sapphire Cineplex, Perundurai"
+      },
+      {
+        id: "pathaan",
+        name: "Pathaan",
+        genres: ["Action", "Thriller"],
+        language: "Hindi",
+        formats: ["2D", "4DX"],
+        month: "Dec 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Pathaan.jpeg",
+        theatre: "RKS Theatre, Perundurai"
+      },
+      {
+        id: "jawan",
+        name: "Jawan",
+        genres: ["Action", "Thriller", "Crime"],
+        language: "Hindi",
+        formats: ["2D"],
+        month: "Nov 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Jawan.jpeg",
+        theatre: "Vasantham Theatre, Perundurai"
+      },
+      {
+        id: "jailer",
+        name: "Jailer",
+        genres: ["Action", "Crime", "Comedy"],
+        language: "Tamil",
+        formats: ["2D"],
+        month: "Nov 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Jailer.jpeg",
+        theatre: "Kandhaswamy Theatre, Perundurai"
+      },
+      {
+        id: "leo",
+        name: "Leo",
+        genres: ["Action", "Thriller"],
+        language: "Tamil",
+        formats: ["2D"],
+        month: "Dec 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/leo.jpeg",
+        theatre: "Vasantham Theatre, Perundurai"
+      },
+      {
+        id: "kgf2",
+        name: "KGF: Chapter 2",
+        genres: ["Action", "Crime"],
+        language: "Kannada",
+        formats: ["2D", "MX4D"],
+        month: "Sep 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/KGFChapter2.jpeg",
+        theatre: "RKS Theatre, Perundurai"
+      },
+      {
+        id: "pushpa",
+        name: "Pushpa: The Rise",
+        genres: ["Action", "Crime", "Drama"],
+        language: "Telugu",
+        formats: ["2D"],
+        month: "Oct 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Pushpa.jpeg",
+        theatre: "Nallappas Theatre, Perundurai"
+      },
+      {
+        id: "bahubali2",
+        name: "Baahubali 2",
+        genres: ["Action", "Fantasy", "Historical"],
+        language: "Telugu",
+        formats: ["2D", "IMAX 2D"],
+        month: "Nov 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Baahubali 2.jpeg",
+        theatre: "Cosmo Cinema, Perundurai"
+      },
+      {
+        id: "lucifer",
+        name: "Lucifer",
+        genres: ["Action", "Thriller", "Crime"],
+        language: "Malayalam",
+        formats: ["2D"],
+        month: "Nov 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Lucifer.jpeg",
+        theatre: "Mahalakshmi Theatre, Perundurai"
+      },
+      {
+        id: "minnalmurali",
+        name: "Minnal Murali",
+        genres: ["Action", "Fantasy", "Comedy"],
+        language: "Malayalam",
+        formats: ["2D"],
+        month: "Sep 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Minnal Murali.jpeg",
+        theatre: "Sapphire Cineplex, Perundurai"
+      },
+      {
+        id: "shershaah",
+        name: "Shershaah",
+        genres: ["Action", "War", "Drama"],
+        language: "Hindi",
+        formats: ["2D"],
+        month: "Oct 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Shershaah.jpeg",
+        theatre: "RKS Theatre, Perundurai"
+      },
+      {
+        id: "gullyboy",
+        name: "Gully Boy",
+        genres: ["Musical", "Drama"],
+        language: "Hindi",
+        formats: ["2D"],
+        month: "Nov 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Gully Boy.jpeg",
+        theatre: "Vasantham Theatre, Perundurai"
+      },
+      {
+        id: "drishyam",
+        name: "Drishyam",
+        genres: ["Thriller", "Suspense", "Crime"],
+        language: "Malayalam",
+        formats: ["2D"],
+        month: "Nov 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Drishyam.jpeg",
+        theatre: "Cosmo Cinema, Perundurai"
+      },
+      {
+        id: "suryavanshi",
+        name: "Sooryavanshi",
+        genres: ["Action", "Thriller"],
+        language: "Hindi",
+        formats: ["2D", "4DX"],
+        month: "Dec 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Sooryavanshi.jpeg",
+        theatre: "Nallappas Theatre, Perundurai"
+      },
+      {
+        id: "sanju",
+        name: "Sanju",
+        genres: ["Biographical", "Drama"],
+        language: "Hindi",
+        formats: ["2D"],
+        month: "Sep 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Sanju.jpeg",
+        theatre: "Mahalakshmi Theatre, Perundurai"
+      },
+      {
+        id: "chichhore",
+        name: "Chhichhore",
+        genres: ["Comedy", "Drama"],
+        language: "Hindi",
+        formats: ["2D"],
+        month: "Oct 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Chhichhore.jpeg",
+        theatre: "Sapphire Cineplex, Perundurai"
+      },
+      {
+        id: "dangal",
+        name: "Dangal",
+        genres: ["Sports", "Drama"],
+        language: "Hindi",
+        formats: ["2D"],
+        month: "Nov 2025",
+        image: "D:/FULL STACK MINI PROJECT/frontend/All images/Dangal.jpeg",
+        theatre: "RKS Theatre, Perundurai"
+      }
+    ];
+
+    const activeFilters = {
+      language: null,
+      genre: null,
+      format: null,
+      month: null
+    };
+
+    function renderMovies(filteredMovies) {
+      const movieGrid = document.getElementById("movie-grid");
+      movieGrid.innerHTML = "";
+      if (filteredMovies.length === 0) {
+        movieGrid.innerHTML = "<p>No movies found for the selected filters.</p>";
+        return;
+      }
+      filteredMovies.forEach(movie => {
+        const movieCard = document.createElement("div");
+        movieCard.classList.add("movie-card");
+        movieCard.innerHTML = `
+          <a href="movie book now.html?movie=${movie.id}">
+            <div class="image-container">
+              <img src="${movie.image}" alt="${movie.name}" />
+            </div>
+          </a>
+          <h3>${movie.name}</h3>
+          <p>${movie.genres.join(' | ')}</p>
+          <p class="theatre">📍 ${movie.theatre}</p>
+        `;
+        movieGrid.appendChild(movieCard);
+      });
+    }
+
+    function filterMovies() {
+      const filtered = moviesData.filter(movie => {
+        const hasSelectedLanguage = !activeFilters.language || (movie.language === activeFilters.language);
+        const hasSelectedGenre = !activeFilters.genre || (movie.genres.includes(activeFilters.genre));
+        const hasSelectedFormat = !activeFilters.format || (movie.formats.includes(activeFilters.format));
+        const hasSelectedMonth = !activeFilters.month || (movie.month === activeFilters.month);
+        return hasSelectedLanguage && hasSelectedGenre && hasSelectedFormat && hasSelectedMonth;
+      });
+      renderMovies(filtered);
+    }
+
+    function applyFilter(button) {
+      const group = button.parentElement.getAttribute('data-filter-group');
+      const value = button.textContent;
+
+      const buttonsInGroup = document.querySelectorAll(`[data-filter-group="${group}"] button`);
+      buttonsInGroup.forEach(btn => btn.classList.remove('selected'));
+
+    
+      button.classList.add('selected');
+
+      
+      activeFilters[group] = value;
+      filterMovies();
+    }
+
+    function clearFilter(group, event) {
+      event.stopPropagation(); 
+      const buttonsInGroup = document.querySelectorAll(`[data-filter-group="${group}"] button`);
+      buttonsInGroup.forEach(btn => btn.classList.remove('selected'));
+      activeFilters[group] = null;
+      filterMovies();
+    }
+
+    function toggleFilter(header) {
+      
+    }
+
+    
+    document.addEventListener("DOMContentLoaded", () => {
+      renderMovies(moviesData);
+    });
+
+  
+    const movies = moviesData;
+    function showSuggestions(value) {
+      const resultsBox = document.getElementById("search-results");
+      resultsBox.innerHTML = "";
+      if (value.trim() === "") {
+        resultsBox.style.display = "none";
+        return;
+      }
+      let filtered = movies.filter(m =>
+        m.name.toLowerCase().includes(value.toLowerCase())
+      );
+      if (filtered.length > 0) {
+        resultsBox.style.display = "flex";
+        filtered.forEach(movie => {
+          const btn = document.createElement("button");
+          btn.innerText = movie.name;
+          btn.onclick = () => {
+            window.location.href = `movie book now.html?movie=${movie.id}`;
+          };
+          resultsBox.appendChild(btn);
+        });
+      } else {
+        resultsBox.style.display = "none";
+      }
+    }
+
+    function hideSuggestions() {
+      setTimeout(() => {
+        document.getElementById("search-results").style.display = "none";
+      }, 200);
+    }
+
+    
+    window.onload = function () {
+      const savedCity = localStorage.getItem("userCity");
+      if (savedCity) {
+        document.getElementById("user-location").innerText = "📍 " + savedCity;
+      } else if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition, showError);
+      } else {
+        document.getElementById("user-location").innerText = "📍 Location not supported";
+      }
+    };
+
+    function showPosition(position) {
+      let lat = position.coords.latitude;
+      let lon = position.coords.longitude;
+      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+        .then(res => res.json())
+        .then(data => {
+          let city = data.address.city || data.address.town || data.address.village || "Your City";
+          document.getElementById("user-location").innerText = "📍 " + city;
+          localStorage.setItem("userCity", city);
+        })
+        .catch(() => {
+          document.getElementById("user-location").innerText = "📍 Location error";
+        });
+    }
+
+    function showError() {
+      document.getElementById("user-location").innerText = "📍 Location unavailable";
+    }
+  </script>
+</body>
+</html>

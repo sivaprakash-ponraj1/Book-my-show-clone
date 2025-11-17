@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>BookMyShow Clone</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+       
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(19, 18, 18, 0.1);
+            position: relative;
+        }
+        .modal-content h3, .modal-content h4 {
+            margin-top: 0;
+            color: #333;
+        }
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+        }
+        .modal-search {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .popular-cities {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            text-align: center;
+        }
+        .city-card {
+            cursor: pointer;
+            padding: 10px;
+            border: 1px solid #575555;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+            background-color: #4f4b4b;
+        }
+        .city-card:hover {
+            background-color: #5b5757;
+        }
+        .detect-location-btn {
+            color: #e50914;
+            cursor: pointer;
+            margin-top: 10px;
+            text-decoration: none;
+        }
+        .detect-location-btn p {
+            color: #e50914;
+            margin: 0;
+        }
+        
+       #search-container {
+    position: relative;
+    width: 50%; 
+    max-width: 600px;
+}
+.navbar input[type="text"] {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 16px;
+    border: none;
+    border-radius: 20px;
+    background-color: #2a2a2a;
+    color: #fff;
+    outline: none;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+.navbar input[type="text"]:focus {
+    background-color: #333;
+    box-shadow: 0 0 8px #f55;
+}
+
+        #search-container {
+            position: relative;
+            display: inline-block;
+        }
+       #search-suggestions {
+    position: absolute;
+    top: 45px;
+    left: 0;
+    width: 100%;
+    max-height: 250px;
+    overflow-y: auto;
+    background-color: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 6px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+    z-index: 1001;
+    display: none;
+    padding: 8px;
+}
+.suggestion-btn {
+    width: 100%;
+    padding: 10px;
+    margin: 4px 0;
+    background: transparent;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    text-align: left;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.suggestion-btn:hover {
+    background: #444;
+}
+
+        #welcome-user {
+            background:#ffecec;
+            color:#c4242d;
+            padding:10px 0;
+            text-align:center;
+            font-size:20px;
+            font-weight:bold;
+            display:none;
+        }
+
+       
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+             background-color: #121212;
+        }
+        .movie-card {
+    width: 200px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid transparent; 
+    transition: transform 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+.movie-card img {
+    width: 100%;
+    border-radius: 10px;
+}
+
+
+.movie-card:hover {
+    transform: scale(1.05);
+     
+    box-shadow: 0 0 12px rgba(255, 78, 78, 0.6); 
+}
+
+        .movie-card h3 {
+            padding: 10px;
+            font-size: 18px;
+            color: #333;
+            text-align: center;
+        }
+        .movie-card p {
+            padding: 0 10px 10px;
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        
+        .streams {
+            margin-top: 40px;
+        }
+        .stream-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); 
+    gap: 20px;
+    margin-top: 20px;
+    justify-items: center; 
+    max-width: 1200px; 
+    margin-left: auto; 
+    margin-right: auto;
+}
+
+        .stream-card {
+    width: 200px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid transparent; 
+    transition: transform 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+.stream-card:hover {
+    transform: scale(1.05);
+    
+    box-shadow: 0 0 12px rgba(255, 78, 78, 0.6); 
+}
+        .stream-card iframe {
+            width: 100%;
+            height: 180px;
+            border: none;
+            display: block;
+        }
+        .stream-card .title {
+            padding: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="welcome-user"></div>
+    <header class="navbar" style="display:flex; justify-content: space-between; align-items:center; padding: 10px; background: #1f1f1f; color:white;">
+        <div class="logo">BookMyShow</div>
+        <div id="search-container">
+            <input
+                type="text"
+                id="search-input"
+                placeholder="Search for Movies, Events and Activities"
+                oninput="showSuggestions(this.value)"
+                onfocus="showSuggestions(this.value)"
+                onblur="hideSuggestions()"
+            />
+            <div id="search-suggestions"></div>
+        </div>
+        <div class="nav-right">
+            <span class="location" id="user-location" onclick="openModal()">📍 Detecting...</span>
+        </div>
+        
+    </header>
+    <nav class="menu">
+        <button type="button" class="menu-btn" onclick="location.href='movies.html'">Movies</button>
+        <button type="button" class="menu-btn" onclick="location.href='stream.html'">Stream</button>
+        <button type="button" class="menu-btn" onclick="location.href='events.html'">Events</button>
+        <button type="button" class="menu-btn" onclick="location.href='activities.html'">Activities</button>
+    </nav>
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Your Ultimate <span>Entertainment</span> Destination</h1>
+            <p>Book tickets for the latest movies, live events, sports matches, and exclusive shows.</p>
+            <div class="hero-buttons">
+                <button class="primary" onclick="location.href='movies.html'">Explore Movies</button>
+                <button class="secondary" onclick="location.href='events.html'">Featured Events</button>
+            </div>
+            <div class="stats">
+                <div><strong>1000+</strong><br>Movies</div>
+                <div><strong>500+</strong><br>Events</div>
+                <div><strong>50+</strong><br>Cities</div>
+            </div>
+        </div>
+    </section>
+
+    <main class="content">
+        <section class="movies">
+            <h1>All Movies</h1>
+            <div class="movie-grid" id="movie-grid">
+            </div>
+        </section>
+
+        
+        <section class="streams">
+            <h1>All Streams</h1>
+            <div class="stream-grid" id="stream-grid">
+            </div>
+        </section>
+    </main>
+
+    <div id="city-modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <input type="text" placeholder="Search for your city" class="modal-search" id="city-search-input"/>
+            <a class="detect-location-btn" onclick="detectLocation()"><p>📍 Detect my location</p></a>
+            <hr />
+            <h4>Popular Cities</h4>
+            <div class="popular-cities">
+                <div class="city-card" onclick="selectCity('Mumbai')"><p>Mumbai</p></div>
+                <div class="city-card" onclick="selectCity('Delhi-NCR')"><p>Delhi-NCR</p></div>
+                <div class="city-card" onclick="selectCity('Bengaluru')"><p>Bengaluru</p></div>
+                <div class="city-card" onclick="selectCity('Hyderabad')"><p>Hyderabad</p></div>
+                <div class="city-card" onclick="selectCity('Ahmedabad')"><p>Ahmedabad</p></div>
+                <div class="city-card" onclick="selectCity('Chennai')"><p>Chennai</p></div>
+                <div class="city-card" onclick="selectCity('Kolkata')"><p>Kolkata</p></div>
+                <div class="city-card" onclick="selectCity('Pune')"><p>Pune</p></div>
+                <div class="city-card" onclick="selectCity('Surat')"><p>Surat</p></div>
+                <div class="city-card" onclick="selectCity('Jaipur')"><p>Jaipur</p></div>
+                <div class="city-card" onclick="selectCity('Lucknow')"><p>Lucknow</p></div>
+                <div class="city-card" onclick="selectCity('Patna')"><p>Patna</p></div>
+                <div class="city-card" onclick="selectCity('Bhopal')"><p>Bhopal</p></div>
+                <div class="city-card" onclick="selectCity('Indore')"><p>Indore</p></div>
+                <div class="city-card" onclick="selectCity('Chandigarh')"><p>Chandigarh</p></div>
+            </div>
+            <a href="#" style="display: block; text-align: center; margin-top: 15px;" onclick="showViewAllAlert()">View All Cities</a>
+        </div>
+    </div>
+
+    <footer style="background-color:#1f1f1f; color:#fff; padding:40px 20px;">
+        <div style="max-width:1200px; margin:auto;">
+            <div style="display:flex; justify-content:space-around; margin-bottom:20px; text-align:center;">
+                <div><span style="font-size:18px;">🎧</span><p>24/7 CUSTOMER CARE</p></div>
+                <div><span style="font-size:18px;">🎟️</span><p>RESEND BOOKING CONFIRMATION</p></div>
+                <div><span style="font-size:18px;">📩</span><p>SUBSCRIBE TO THE NEWSLETTER</p></div>
+            </div>
+            <hr style="border: 0.5px solid #333; margin:20px 0;">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; text-align:left; margin-bottom:30px;">
+                <div><h4 style="color:#fff;">COUNTRIES</h4><p>Indonesia | Singapore | UAE | Sri Lanka | West Indies</p></div>
+                <div><h4 style="color:#fff;">HELP</h4><p>About Us | Contact Us | Current Openings | Press Release | Privacy Policy | FAQs</p></div>
+                <div><h4 style="color:#fff;">BOOKMYSHOW EXCLUSIVES</h4><p>Watch Guide | Superstar | Corporate Vouchers | Gift Cards | List My Show | Offers | Stream</p></div>
+            </div>
+            <div style="text-align:center;"><h2 style="color:#fff;"><span style="color:#fff;">book</span><span style="color:red;">my</span><span style="color:#fff;">show</span></h2></div>
+            <p style="text-align:center; font-size:13px; color:#aaa;">Copyright © 2025 BookMyShow Clone. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+   
+        const userLocationSpan = document.getElementById("user-location");
+        const cityModalOverlay = document.getElementById("city-modal-overlay");
+        const citySearchInput = document.getElementById('city-search-input');
+        const cityCards = document.querySelectorAll('.city-card');
+        function openModal() {
+            cityModalOverlay.style.display = 'flex';
+            setTimeout(() => citySearchInput.focus(), 100);
+        }
+        function closeModal() {
+            cityModalOverlay.style.display = 'none';
+            citySearchInput.value = '';
+            cityCards.forEach(card => card.style.display = 'block');
+        }
+        function selectCity(cityName) {
+            localStorage.setItem("userCity", cityName);
+            userLocationSpan.innerText = "📍 " + cityName;
+            closeModal();
+        }
+        function showViewAllAlert() {
+            alert("This feature is under development! Please select a city from the popular list.");
+        }
+        function detectLocation() {
+            closeModal();
+            userLocationSpan.innerText = "📍 Detecting...";
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, showError);
+            } else {
+                userLocationSpan.innerText = "📍 Location not supported";
+            }
+        }
+        function showPosition(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+                .then(res => res.json())
+                .then(data => {
+                    const city = data.address.city || data.address.town || data.address.village || "Your City";
+                    selectCity(city);
+                })
+                .catch(err => {
+                    userLocationSpan.innerText = "📍 Location error";
+                });
+        }
+        function showError(error) {
+            userLocationSpan.innerText = "📍 Location unavailable";
+        }
+        function filterCities() {
+            const searchText = citySearchInput.value.toLowerCase();
+            cityCards.forEach(card => {
+                const cityName = card.querySelector('p').innerText.toLowerCase();
+                card.style.display = cityName.includes(searchText) ? 'block' : 'none';
+            });
+        }
+        citySearchInput.addEventListener('input', filterCities);
+
+        
+        window.onload = function () {
+            const savedCity = localStorage.getItem("userCity");
+            if (savedCity) {
+                userLocationSpan.innerText = "📍 " + savedCity;
+            } else {
+                openModal();
+            }
+            const username = localStorage.getItem("loggedInUser");
+            const welcomeBox = document.getElementById("welcome-user");
+            if (username && username !== "undefined" && username !== "null") {
+                welcomeBox.innerHTML = `Welcome, ${username}!`;
+                welcomeBox.style.display = "block";
+            } else {
+                welcomeBox.style.display = "none";
+            }
+
+            renderMovies();
+            renderStreams();
+        };
+
+        
+        const movies = [
+            {
+                id: "spiderman",
+                name: "Spider-Man: No Way Home",
+                page: "movie book now.html?movie=spiderman",
+                genres: ["Action", "Adventure", "Sci-Fi"],
+                theatre: "Nallappas Theatre",
+                image: "All images/spider img.jpg",
+            },
+            {
+                id: "batman",
+                name: "The Batman",
+                page: "movie book now.html?movie=batman",
+                genres: ["Action", "Crime", "Drama"],
+                theatre: "Mahalakshmi Theatre",
+                image: "All images/batman.jpg",
+            },
+            {
+                id: "dune",
+                name: "Dune: Part Two",
+                page: "movie book now.html?movie=dune",
+                genres: ["Action", "Adventure", "Drama"],
+                theatre: "Cosmo Cinema",
+                image: "All images/dune 2.jpg",
+            },
+            {
+                id: "avengers",
+                name: "Avengers: Endgame",
+                page: "movie book now.html?movie=avengers",
+                genres: ["Action", "Adventure", "Drama"],
+                theatre: "Sapphire Cineplex",
+                image: "All images/avengers.jpg",
+            },
+            {
+                id: "kgf2",
+                name: "KGF: Chapter 2",
+                page: "movie book now.html?movie=kgf2",
+                genres: ["Action", "Crime"],
+                theatre: "RKS Theatre, Perundurai",
+                image: "All images/KGFChapter2.jpeg",
+            },
+            {
+                id: "pushpa",
+                name: "Pushpa: The Rise",
+                page: "movie book now.html?movie=pushpa",
+                genres: ["Action", "Crime", "Drama"],
+                theatre: "Nallappas Theatre, Perundurai",
+                image: "All images/Pushpa.jpeg",
+            }
+        ];
+
+        const searchInput = document.getElementById('search-input');
+        const suggestionsBox = document.getElementById('search-suggestions');
+        const movieGrid = document.getElementById('movie-grid');
+
+        function showSuggestions(query) {
+            if (!query.trim()) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+            const filtered = movies.filter(item =>
+                item.name.toLowerCase().includes(query.toLowerCase())
+            );
+            if (filtered.length === 0) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+            suggestionsBox.innerHTML = filtered
+                .map(item =>
+                    `<button class="suggestion-btn" onmousedown="window.location.href='${item.page}'">
+                        ${item.name}
+                    </button>`
+                )
+                .join('');
+            suggestionsBox.style.display = 'block';
+        }
+        function hideSuggestions() {
+            setTimeout(() => {
+                suggestionsBox.style.display = 'none';
+            }, 150);
+        }
+
+        function createMovieCard(movie) {
+            const genreText = movie.genres ? movie.genres.join(", ") : "";
+            return `
+                <div class="movie-card">
+                    <a href="${movie.page}">
+                        <img src="${movie.image}" alt="${movie.name}" />
+                    </a>
+                    <h3>${movie.name}</h3>
+                    <p>${genreText}</p>
+                    <ul style="list-style:none; padding:0; margin-top:8px; font-size:14px; color:#555;">
+                        <li>🎬 ${movie.theatre}</li>
+                    </ul>
+                </div>
+            `;
+        }
+        function renderMovies() {
+            movieGrid.innerHTML = movies.map(movie => createMovieCard(movie)).join('');
+        }
+
+       
+       const streams = [
+    {
+        id: "ndtv",
+        title: "NDTV 24×7 Live News",
+        iframe: "https://www.youtube.com/embed/5qbuJsCb6Cg"
+    },
+    {
+        id: "bbc",
+        title: "BBC World News Live",
+        iframe: "https://www.youtube.com/embed/5qbuJsCb6Cg"
+    },
+    
+    {
+        id: "timesnow",
+        title: "Times Now Live",
+        iframe: "https://www.youtube.com/embed/rwneGtOD3GM"
+    },
+    {
+        id: "techconference",
+        title: "Tech Conference 2025",
+        iframe: "https://www.youtube.com/embed/KOUaquvSPhc"
+    },
+    {
+        id: "concert",
+        title: "Live Music Concert",
+        iframe: "https://www.youtube.com/embed/jfKfPfyJRdk"
+    }
+];
+
+        const streamGrid = document.getElementById('stream-grid');
+        function createStreamCard(stream) {
+            return `
+                <div class="stream-card">
+                    <iframe src="${stream.iframe}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${stream.title}"></iframe>
+                    <div class="title">${stream.title}</div>
+                </div>
+            `;
+        }
+        function renderStreams() {
+            const grid = document.getElementById('stream-grid');
+            grid.innerHTML = streams.map(stream => createStreamCard(stream)).join('');
+        }
+        
+    </script>
+</body>
+</html>

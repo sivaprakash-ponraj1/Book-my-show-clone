@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stream Live – BookMyShow Clone</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: white;
+    }
+
+    /* Header */
+    header {
+      background-color: #1c1c1c;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+      position: relative;
+      height: 60px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+
+    header .logo {
+      color: #ff4e4e;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Search Bar */
+    header .search-container {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50%;
+      max-width: 600px;
+    }
+
+    header input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 20px;
+      border: none;
+      font-size: 14px;
+      background-color: #2a2a2a;
+      color: white;
+      outline: none;
+      transition: 0.3s ease;
+    }
+
+    header input[type="text"]:focus {
+      background-color: #333;
+      box-shadow: 0 0 8px #ff4e4e;
+    }
+
+    .search-results {
+      position: absolute;
+      top: 45px;
+      left: 0;
+      width: 100%;
+      background: #1f1f1f;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .search-results button {
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 10px 15px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .search-results button:hover {
+      background: #333;
+    }
+
+    header .location {
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    /* Navigation */
+    nav.menu {
+      background-color: #121212;
+      padding: 12px 0;
+      display: flex;
+      justify-content: center;
+      border-bottom: 1px solid #333;
+      gap: 20px;
+    }
+
+    nav.menu button.menu-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-bottom: 2px solid transparent;
+      transition: 0.3s ease;
+    }
+
+    nav.menu button.menu-btn:hover,
+    nav.menu button.menu-btn.active {
+      color: #ff4e4e;
+      border-bottom: 2px solid #ff4e4e;
+      font-weight: bold;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 15px 0;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #333;
+    }
+
+    .filter-bar button {
+      background: #1e1e1e;
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .filter-bar button:hover,
+    .filter-bar button.active {
+      background: #ff4e4e;
+      font-weight: bold;
+    }
+
+    h1 {
+      text-align: center;
+      color: #ff4e4e;
+      margin: 20px 0 10px 0;
+      font-size: 34px;
+    }
+
+    p {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #bbb;
+      font-size: 16px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Grid Layout */
+    .stream-grid {
+      max-width: 1200px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      padding: 0 16px 50px;
+    }
+
+    .stream-card {
+      background-color: #1e1e1e;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stream-card:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 6px 20px rgba(255, 78, 78, 0.6);
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .stream-card .title {
+      padding: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      background: #222;
+    }
+
+    footer {
+      background-color: #1c1c1c;
+      color: #ccc;
+      padding: 30px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .stream-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .stream-grid { grid-template-columns: 1fr; }
+      header { flex-wrap: wrap; height:auto; justify-content:center; padding:12px; }
+      header .search-container { position: static; transform:none; width:100%; max-width:none; margin:8px 0; }
+      nav.menu { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="location.href='index1.html'">BookMyShow</div>
+  <div class="search-container">
+    <input type="text" id="search-box" placeholder="Search for Streams" oninput="showSuggestions(this.value)" onblur="hideSuggestions()" onfocus="showSuggestions(this.value)" />
+    <div class="search-results" id="search-results"></div>
+  </div>
+  <div class="location" id="user-location">📍 Detecting...</div>
+</header>
+
+<nav class="menu">
+  <button class="menu-btn" onclick="location.href='movies.html'">Movies</button>
+  <button class="menu-btn active" onclick="location.href='stream.html'">Stream</button>
+  <button class="menu-btn" onclick="location.href='events.html'">Events</button>
+  <button class="menu-btn" onclick="location.href='activities.html'">Activities</button>
+</nav>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <button onclick="filterStreams('all')" class="active">All</button>
+  <button onclick="filterStreams('news')">News</button>
+  <button onclick="filterStreams('music')">Music</button>
+  <button onclick="filterStreams('tech')">Tech</button>
+  <button onclick="filterStreams('sports')">Sports</button>
+</div>
+
+<h1>Live Streams</h1>
+<p>Watch featured live streams right now — click on any video to watch in full screen.</p>
+
+<div class="stream-grid">
+  <div class="stream-card" data-category="news">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/5qbuJsCb6Cg" allowfullscreen></iframe>
+    </div>
+    <div class="title">NDTV 24×7 Live News</div>
+  </div>
+
+  <div class="stream-card" data-category="news">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/5qbuJsCb6Cg" allowfullscreen></iframe>
+    </div>
+    <div class="title">BBC World News Live</div>
+  </div>
+
+  <div class="stream-card" data-category="news">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/tgbNymZ7vqY" allowfullscreen></iframe>
+    </div>
+    <div class="title">BBC Hindi News Live</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/tgbNymZ7vqY" allowfullscreen></iframe>
+    </div>
+    <div class="title">Live Music Concert</div>
+  </div>
+
+  <div class="stream-card" data-category="tech">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/rwneGtOD3GM" allowfullscreen></iframe>
+    </div>
+    <div class="title">NASA Live Stream</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/jfKfPfyJRdk" allowfullscreen></iframe>
+    </div>
+    <div class="title">Lofi Music Beats</div>
+  </div>
+
+  <div class="stream-card" data-category="tech">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/jfKfPfyJRdk" allowfullscreen></iframe>
+    </div>
+    <div class="title">Big Buck Bunny Live</div>
+  </div>
+
+  <div class="stream-card" data-category="sports">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/KOUaquvSPhc" allowfullscreen></iframe>
+    </div>
+    <div class="title">Cricket Live Highlights</div>
+  </div>
+
+  <div class="stream-card" data-category="tech">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/KOUaquvSPhc" allowfullscreen></iframe>
+    </div>
+    <div class="title">Tech Conference 2025</div>
+  </div>
+
+  <div class="stream-card" data-category="tech">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/tgbNymZ7vqY" allowfullscreen></iframe>
+    </div>
+    <div class="title">SpaceX Launch Live</div>
+  </div>
+
+  <div class="stream-card" data-category="tech">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/rwneGtOD3GM" allowfullscreen></iframe>
+    </div>
+    <div class="title">Live Coding Stream</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/tgbNymZ7vqY" allowfullscreen></iframe>
+    </div>
+    <div class="title">Music Festival 2025</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/rwneGtOD3GM" allowfullscreen></iframe>
+    </div>
+    <div class="title">Nature Relaxation Live</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/jfKfPfyJRdk" allowfullscreen></iframe>
+    </div>
+    <div class="title">Stand-up Comedy Live</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/tgbNymZ7vqY" allowfullscreen></iframe>
+    </div>
+    <div class="title">Rock Concert Live</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/KOUaquvSPhc" allowfullscreen></iframe>
+    </div>
+    <div class="title">Classical Music Live</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/jfKfPfyJRdk" allowfullscreen></iframe>
+    </div>
+    <div class="title">Live EDM Party</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/5qbuJsCb6Cg" allowfullscreen></iframe>
+    </div>
+    <div class="title">Kids Cartoon Stream</div>
+  </div>
+
+  <div class="stream-card" data-category="tech">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/BHACKCNDMW8" allowfullscreen></iframe>
+    </div>
+    <div class="title">Motivational Talks Live</div>
+  </div>
+
+  <div class="stream-card" data-category="music">
+    <div class="video-wrapper">
+      <iframe src="https://www.youtube.com/embed/KOUaquvSPhc" allowfullscreen></iframe>
+    </div>
+    <div class="title">DJ Set Live</div>
+  </div>
+</div>
+
+
+<footer>&copy; 2025 BookMyShow Clone. All rights reserved.</footer>
+
+<script>
+  // Location detection
+  window.onload = function () {
+    const userLocationEl = document.getElementById("user-location");
+    const savedCity = localStorage.getItem("userCity");
+    if (savedCity) {
+      userLocationEl.innerText = "📍 " + savedCity;
+    } else if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(showPosition, showError);
+    } else {
+      userLocationEl.innerText = "📍 Location not supported";
+    }
+    function showPosition(position) {
+      let lat = position.coords.latitude;
+      let lon = position.coords.longitude;
+      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+        .then(res => res.json())
+        .then(data => {
+          let city = data.address.city || data.address.town || data.address.village || data.address.county || "Your City";
+          userLocationEl.innerText = "📍 " + city;
+          localStorage.setItem("userCity", city);
+        })
+        .catch(() => userLocationEl.innerText = "📍 Location error");
+    }
+    function showError() {
+      userLocationEl.innerText = "📍 Location unavailable";
+    }
+  };
+
+  // Search Suggestions
+  const streams = [
+    "NDTV 24×7 Live News", "BBC World News Live", "BBC Hindi News Live",
+    "Live Music Concert", "NASA Live Stream", "Lofi Music Beats",
+    "Big Buck Bunny Live", "Cricket Live Highlights", "Tech Conference 2025",
+    "SpaceX Launch Live", "Live Coding Stream", "Music Festival 2025",
+    "Live EDM Party", "Kids Cartoon Stream", "Motivational Talks Live", "DJ Set Live"
+  ];
+
+  function showSuggestions(query) {
+    const resultsBox = document.getElementById("search-results");
+    resultsBox.innerHTML = "";
+    if (!query) { resultsBox.style.display = "none"; return; }
+    const matches = streams.filter(stream => stream.toLowerCase().includes(query.toLowerCase()));
+    if (matches.length > 0) {
+      matches.forEach(item => {
+        const btn = document.createElement("button");
+        btn.textContent = item;
+        btn.onclick = () => { document.getElementById("search-box").value = item; resultsBox.style.display = "none"; scrollToStream(item); };
+        resultsBox.appendChild(btn);
+      });
+      resultsBox.style.display = "flex";
+    } else { resultsBox.style.display = "none"; }
+  }
+  function hideSuggestions() { setTimeout(()=>{document.getElementById("search-results").style.display="none"},200);}
+  function scrollToStream(title) {
+    const cards = document.querySelectorAll(".stream-card .title");
+    for (let card of cards) {
+      if (card.innerText.trim() === title) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.style.backgroundColor = "#ff4e4e";
+        setTimeout(()=>card.style.backgroundColor="#222",1000);
+        break;
+      }
+    }
+  }
+
+  // Filter Function
+  function filterStreams(category) {
+    document.querySelectorAll(".filter-bar button").forEach(btn => btn.classList.remove("active"));
+    event.target.classList.add("active");
+    document.querySelectorAll(".stream-card").forEach(card => {
+      if(category==="all" || card.dataset.category===category) card.style.display="flex";
+      else card.style.display="none";
+    });
+  }
+</script>
+</body>
+</html>

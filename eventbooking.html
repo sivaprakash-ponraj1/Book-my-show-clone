@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book Tickets - BookMyShow Clone</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #121212;
+      color: white;
+    }
+  
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: #1c1c1c;
+    }
+    .navbar .logo {
+      font-size: 28px;
+      color: #ff4e4e;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+    }
+    .navbar input {
+      flex-grow: 1;
+      max-width: 600px;
+      padding: 8px;
+      margin: 0 20px;
+      border-radius: 4px;
+      border: none;
+      font-size: 14px;
+      min-width: 250px;
+    }
+    .navbar .nav-right {
+      font-size: 14px;
+      color: #ccc;
+      user-select: none;
+    }
+    .container {
+      background: #1e1e1e;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(255, 78, 78, 0.6);
+    }
+    h1 {
+      color: #ff4e4e;
+      text-align: center;
+      margin-bottom: 25px;
+      user-select: none;
+    }
+    label {
+      display: block;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    input[type="number"] {
+      width: 60px;
+      padding: 6px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+      background: #333;
+      color: white;
+    }
+    .seats {
+      margin-top: 20px;
+      margin-bottom: 25px;
+    }
+    #seats-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .seat {
+      background-color: #444;
+      padding: 14px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-block;
+      user-select: none;
+      font-weight: bold;
+      color: white;
+      transition: background-color 0.3s ease;
+      min-width: 48px;
+      text-align: center;
+    }
+    .seat.selected {
+      background-color: #ff4e4e;
+    }
+    .seat.disabled {
+      background-color: #333;
+      cursor: not-allowed;
+    }
+    /* Added for booked seats */
+    .seat.booked {
+      background-color:rgba(126, 7, 7, 0.31) !important;
+      cursor: not-allowed;
+      color: #fff;
+    }
+    #total {
+      font-size: 20px;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    button {
+      background-color: #ff4e4e;
+      border: none;
+      color: white;
+      padding: 14px 30px;
+      border-radius: 10px;
+      font-size: 20px;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto;
+      transition: background-color 0.3s ease;
+      user-select: none;
+    }
+    button:hover {
+      background-color: #e04343;
+    }
+    .note {
+      text-align: center;
+      color: #ccc;
+      margin-top: 12px;
+      font-size: 14px;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo" onclick="location.href='index1.html'">BookMyShow</div>
+  
+  <div class="nav-right" id="user-location">📍 Detecting...</div>
+</header>
+
+<div class="container">
+  <h1 id="event-name">Event Name</h1>
+
+  <div>
+    <p>Price per ticket: <span id="price">₹0</span></p>
+  </div>
+
+  <label for="ticket-count">Select number of tickets:</label>
+  <input type="number" id="ticket-count" min="1" max="10" value="1" />
+
+  <p class="note">Select up to <span id="max-seats">10</span> seats</p>
+
+  <div class="seats" id="seats-container"></div>
+
+  <p id="total">Total amount: ₹0</p>
+
+  <button id="confirm-btn" type="button">Confirm & Proceed</button>
+</div>
+
+<script>
+  
+  const eventPrices = {
+  "Music Concert": 700,
+  "Food Festival": 500,
+  "Art Exhibition": 400,
+  "Comedy Night": 450,
+  "Dance Workshop": 600,
+  "Theatre Play": 550,
+  "Jazz Night": 480,
+  "Book Fair": 300,
+  "Wine Tasting": 650,
+  "Cooking Workshop": 600,
+  "Photography Workshop": 550,
+  "Poetry Slam": 350,
+  "Charity Event": 400,
+  "Tech Meetup": 500,
+  "Yoga Session": 350,
+  "Standup Comedy": 500,
+  "Live Band": 700,
+  "Fitness Challenge": 450,
+  "Cinema Festival": 650,
+  "Craft Fair": 400
+};
+
+  const params = new URLSearchParams(window.location.search);
+  const eventName = params.get("event") || "Music Concert";
+  const pricePerTicket = eventPrices[eventName] || 500;
+
+  const eventNameEl = document.getElementById("event-name");
+  const priceEl = document.getElementById("price");
+  const ticketCountEl = document.getElementById("ticket-count");
+  const totalEl = document.getElementById("total");
+  const seatsContainer = document.getElementById("seats-container");
+  const maxSeatsEl = document.querySelector(".note span");
+  const confirmBtn = document.getElementById("confirm-btn");
+  const maxSeats = 10;
+
+  eventNameEl.textContent = eventName;
+  priceEl.textContent = `₹${pricePerTicket}`;
+  maxSeatsEl.textContent = maxSeats;
+
+  const rows = ['A','B','C','D','E'];
+  const seatsPerRow = [7,7,7,7,3];
+  let seatElements = [];
+
+  function generateSeats() {
+    seatsContainer.innerHTML = '';
+    seatElements = [];
+    for(let r=0;r<rows.length;r++){
+      for(let s=1;s<=seatsPerRow[r];s++){
+        const seat = document.createElement('div');
+        seat.classList.add('seat');
+        seat.textContent = rows[r]+s;
+        seat.dataset.seatId = rows[r]+s;
+        seatsContainer.appendChild(seat);
+        seatElements.push(seat);
+
+        seat.addEventListener('click', () => {
+          if(seat.classList.contains('disabled') || seat.classList.contains('booked')) return;
+          if(seat.classList.contains('selected')) {
+            seat.classList.remove('selected');
+            updateSelectedSeats();
+          } else {
+            const selectedCount = seatElements.filter(el=>el.classList.contains('selected')).length;
+            if(selectedCount < parseInt(ticketCountEl.value)){
+              seat.classList.add('selected');
+              updateSelectedSeats();
+            } else {
+              alert(`You can select only up to ${ticketCountEl.value} seats.`);
+            }
+          }
+        });
+      }
+    }
+  }
+
+  // 🔹 Mark booked seats from localStorage
+  function markBookedSeats() {
+    const bookedData = JSON.parse(localStorage.getItem("bookedSeats")) || {};
+    const bookedSeats = bookedData[eventName] || [];
+
+    seatElements.forEach(seat => {
+      if(bookedSeats.includes(seat.dataset.seatId)){
+        seat.classList.add('booked');
+        seat.classList.remove('selected');
+        seat.classList.add('disabled');
+      }
+    });
+  }
+
+  function updateTotal() {
+    const count = parseInt(ticketCountEl.value);
+    totalEl.textContent = `Total amount: ₹${count * pricePerTicket}`;
+  }
+
+  function updateSelectedSeats() {
+    const selectedSeats = seatElements.filter(el=>el.classList.contains('selected'));
+    if(selectedSeats.length > parseInt(ticketCountEl.value)) {
+      selectedSeats[selectedSeats.length-1].classList.remove('selected');
+      alert(`You can select only up to ${ticketCountEl.value} seats.`);
+    }
+  }
+
+  ticketCountEl.addEventListener('input', () => {
+    let val = parseInt(ticketCountEl.value);
+    if(isNaN(val)||val<1) val=1;
+    if(val>maxSeats) val=maxSeats;
+    ticketCountEl.value = val;
+    updateTotal();
+    const selectedSeats = seatElements.filter(el=>el.classList.contains('selected'));
+    if(selectedSeats.length>val){
+      for(let i=val;i<selectedSeats.length;i++) selectedSeats[i].classList.remove('selected');
+    }
+  });
+
+  confirmBtn.addEventListener('click', () => {
+    const selectedSeats = seatElements.filter(el=>el.classList.contains('selected')).map(el=>el.textContent);
+    if(selectedSeats.length !== parseInt(ticketCountEl.value)) {
+      alert(`Please select exactly ${ticketCountEl.value} seats.`);
+      return;
+    }
+    const totalAmount = ticketCountEl.value * pricePerTicket;
+    const url = `payment.html?event=${encodeURIComponent(eventName)}&amount=${totalAmount}&seats=${encodeURIComponent(selectedSeats.join(','))}`;
+    window.location.href = url;
+  });
+
+  const locationEl = document.getElementById('user-location');
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(async (position)=>{
+      const { latitude, longitude } = position.coords;
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+        const data = await res.json();
+        const city = data.address.city || data.address.town || data.address.village || data.address.state || "Your City";
+        locationEl.textContent = `📍 ${city}`;
+        localStorage.setItem("userCity", city);
+      } catch(err) {
+        locationEl.textContent = "📍 Location not found";
+      }
+    }, ()=>{ locationEl.textContent = "📍 Location denied"; });
+  } else {
+    locationEl.textContent = "📍 Geolocation not supported";
+  }
+
+  generateSeats();
+  markBookedSeats(); // 🔹 added to disable booked seats
+  updateTotal();
+</script>
+
+</body>
+</html>

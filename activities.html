@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Activities – BookMyShow Clone</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: white;
+    }
+
+   
+    header {
+      background-color: #1c1c1c;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+      position: relative;
+      height: 60px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+
+    header .logo {
+      color: #ff4e4e;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    
+    header .search-container {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50%;
+      max-width: 600px;
+    }
+
+    header input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 20px;
+      border: none;
+      font-size: 14px;
+      background-color: #2a2a2a;
+      color: white;
+      outline: none;
+      transition: 0.3s ease;
+    }
+
+    header input[type="text"]:focus {
+      background-color: #333;
+      box-shadow: 0 0 8px #ff4e4e;
+    }
+
+    
+    .search-results {
+      position: absolute;
+      top: 45px;
+      left: 0;
+      width: 100%;
+      background: #1f1f1f;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .search-results button {
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 10px 15px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .search-results button:hover {
+      background: #333;
+    }
+
+    header .location {
+      font-size: 14px;
+      color: #ccc;
+    }
+
+    
+    nav.menu {
+      background-color: #121212;
+      padding: 12px 0;
+      display: flex;
+      justify-content: center;
+      border-bottom: 1px solid #333;
+      gap: 20px;
+    }
+
+    nav.menu button.menu-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-bottom: 2px solid transparent;
+      transition: 0.3s ease;
+    }
+
+    nav.menu button.menu-btn:hover,
+    nav.menu button.menu-btn.active {
+      color: #ff4e4e;
+      border-bottom: 2px solid #ff4e4e;
+      font-weight: bold;
+    }
+
+
+    .hero {
+      background-color: #1f1f1f;
+      color: #fff;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .hero h1 span { color: #ff4e4e; }
+
+    
+    .activities-grid {
+      max-width: 1200px;
+      margin: 40px auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      padding: 0 16px 50px;
+    }
+
+    .activity-card {
+      background-color: #1e1e1e;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .activity-card:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 6px 20px rgba(255, 78, 78, 0.6);
+    }
+
+    .activity-card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+
+    .activity-info {
+      padding: 12px;
+      text-align: center;
+      background: #222;
+    }
+
+    .activity-info h3 {
+      margin: 5px 0;
+      font-size: 16px;
+      color: white;
+    }
+
+    .activity-info p {
+      margin: 0;
+      font-size: 14px;
+      color: #bbb;
+    }
+
+    footer {
+      background-color: #1c1c1c;
+      color: #ccc;
+      padding: 30px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .activities-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .activities-grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-wrap: wrap;
+        height: auto;
+        justify-content: center;
+        padding: 12px;
+      }
+      header .search-container {
+        position: static;
+        transform: none;
+        width: 100%;
+        max-width: none;
+        margin: 8px 0;
+      }
+      nav.menu {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" onclick="location.href='index1.html'">BookMyShow</div>
+    <div class="search-container">
+      <input type="text" id="search-box" placeholder="Search Activities" oninput="showSuggestions(this.value)" onblur="hideSuggestions()" onfocus="showSuggestions(this.value)" />
+      <div class="search-results" id="search-results"></div>
+    </div>
+    <div class="location" id="user-location">📍 Detecting...</div>
+  </header>
+
+  
+  <nav class="menu">
+    <button class="menu-btn" onclick="location.href='movies.html'">Movies</button>
+    <button class="menu-btn" onclick="location.href='stream.html'">Stream</button>
+    <button class="menu-btn" onclick="location.href='events.html'">Events</button>
+    <button class="menu-btn active" onclick="location.href='activities.html'">Activities</button>
+  </nav>
+
+  
+  <section class="hero">
+    <h1>Discover Fun <span>Activities</span> Around You</h1>
+    <p>Theme parks, tours, trampoline parks and more — book your adventure today!</p>
+  </section>
+
+  
+<div class="activities-grid">
+  
+  <div class="activity-card" onclick="openActivity('Entartica Sea World Coimbatore','Theme parks','260','All images/entartica.jpg')">
+    <img src="All images/entartica.jpg" alt="">
+    <div class="activity-info">
+      <h3>Entartica Sea World Coimbatore</h3>
+      <p>Theme parks • ₹260 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Explore Shimla - Manali (5 Nights/6 Days)','Unique Tours','32500','All images/explore.jpg')">
+    <img src="All images/explore.jpg" alt="">
+    <div class="activity-info">
+      <h3>Explore Shimla - Manali</h3>
+      <p>Unique Tours • ₹32,500 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Sky Jumper Trampoline Park - Chennai','Theme parks','351','All images/sky.jpg')">
+    <img src="All images/sky.jpg" alt="">
+    <div class="activity-info">
+      <h3>Sky Jumper Trampoline Park</h3>
+      <p>Theme parks • ₹351 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('MGM Dizzee World Chennai','Theme parks','499','All images/mgm.jpg')">
+    <img src="All images/mgm.jpg" alt="">
+    <div class="activity-info">
+      <h3>MGM Dizzee World Chennai</h3>
+      <p>Theme parks • ₹499 onwards</p>
+    </div>
+  </div>
+
+  
+  <div class="activity-card" onclick="openActivity('Wonderla Kochi','Theme parks','699','All images/wonderla.jpg')">
+    <img src="All images/Wonderla Bangalore.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Wonderla Kochi</h3>
+      <p>Theme parks • ₹699 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Snow Kingdom Chennai','Theme parks','250','All images/snow.jpg')">
+    <img src="All images/Snow Kingdom Chennai.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Snow Kingdom Chennai</h3>
+      <p>Theme parks • ₹250 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('VGP Marine Kingdom','Theme parks','399','All images/vgp.jpg')">
+    <img src="All images/VGP Marine Kingdom.jpeg" alt="">
+    <div class="activity-info">
+      <h3>VGP Marine Kingdom</h3>
+      <p>Theme parks • ₹399 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Marina Beach Horse Riding','Adventure','150','All images/marina.jpg')">
+    <img src="All images/Marina Beach Horse Riding.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Marina Beach Horse Riding</h3>
+      <p>Adventure • ₹150 onwards</p>
+    </div>
+  </div>
+
+  
+  <div class="activity-card" onclick="openActivity('Go-Karting ECR','Adventure','450','All images/gokart.jpg')">
+    <img src="All images/Go-Karting ECR.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Go-Karting ECR</h3>
+      <p>Adventure • ₹450 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Wild Tribe Ranch','Adventure','299','All images/wild.jpg')">
+    <img src="All images/Wild Tribe Ranch.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Wild Tribe Ranch</h3>
+      <p>Adventure • ₹299 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('VR Chennai Gaming Zone','Gaming','399','All images/vr.jpg')">
+    <img src="All images/VR Chennai Gaming Zone.jpeg" alt="">
+    <div class="activity-info">
+      <h3>VR Chennai Gaming Zone</h3>
+      <p>Gaming • ₹399 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Crocodile Bank Visit','Adventure','200','All images/croc.jpg')">
+    <img src="All images/Crocodile Bank Visit.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Crocodile Bank Visit</h3>
+      <p>Adventure • ₹200 onwards</p>
+    </div>
+  </div>
+
+  
+  <div class="activity-card" onclick="openActivity('Surfing at Kovalam','Adventure','599','All images/surf.jpg')">
+    <img src="All images/Surfing at Kovalam.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Surfing at Kovalam</h3>
+      <p>Adventure • ₹599 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Paintball Chennai','Adventure','399','All images/paintball.jpg')">
+    <img src="All images/Paintball Chennai.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Paintball Chennai</h3>
+      <p>Adventure • ₹399 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Mahabalipuram Tour','Unique Tours','1299','All images/mahabalipuram.jpg')">
+    <img src="All images/Mahabalipuram Tour.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Mahabalipuram Tour</h3>
+      <p>Unique Tours • ₹1,299 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Pondicherry Scuba Diving','Adventure','3500','All images/pondicherry.jpg')">
+    <img src="All images/Pondicherry Scuba Diving.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Pondicherry Scuba Diving</h3>
+      <p>Adventure • ₹3,500 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Ramoji Film City Tour','Unique Tours','1999','All images/ramoji.jpg')">
+    <img src="All images/Ramoji Film City Tour.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Ramoji Film City Tour</h3>
+      <p>Unique Tours • ₹1,999 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Wonderla Bangalore','Theme parks','799','All images/wonderlab.jpg')">
+    <img src="All images/Wonderla Bangalore.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Wonderla Bangalore</h3>
+      <p>Theme parks • ₹799 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('Della Adventure Park','Adventure','1200','All images/della.jpg')">
+    <img src="All images/Della Adventure Park.jpeg" alt="">
+    <div class="activity-info">
+      <h3>Della Adventure Park</h3>
+      <p>Adventure • ₹1,200 onwards</p>
+    </div>
+  </div>
+
+  <div class="activity-card" onclick="openActivity('IMAX Chennai','Cinema','350','All images/imax.jpg')">
+    <img src="All images/IMAX Chennai.jpeg" alt="">
+    <div class="activity-info">
+      <h3>IMAX Chennai</h3>
+      <p>Cinema • ₹350 onwards</p>
+    </div>
+  </div>
+</div>
+
+
+  
+  <footer>&copy; 2025 BookMyShow Clone. All rights reserved.</footer>
+
+  <script>
+    const activities = [
+      "Entartica Sea World Coimbatore",
+      "Explore Shimla - Manali",
+      "Sky Jumper Trampoline Park",
+      "MGM Dizzee World Chennai",
+      "Wonderla Kochi",
+      "Snow Kingdom Chennai",
+      "VGP Marine Kingdom",
+      "Marina Beach Horse Riding",
+      "Go-Karting ECR",
+      "Wild Tribe Ranch",
+      "VR Chennai Gaming Zone",
+      "Crocodile Bank Visit",
+      "Surfing at Kovalam",
+      "Paintball Chennai",
+      "Mahabalipuram Tour",
+      "Pondicherry Scuba Diving"
+    ];
+
+    function showSuggestions(query) {
+      const resultsBox = document.getElementById("search-results");
+      resultsBox.innerHTML = "";
+      if (!query) {
+        resultsBox.style.display = "none";
+        return;
+      }
+      const matches = activities.filter(activity => activity.toLowerCase().includes(query.toLowerCase()));
+      if (matches.length > 0) {
+        matches.forEach(item => {
+          const btn = document.createElement("button");
+          btn.textContent = item;
+          btn.onclick = () => {
+            document.getElementById("search-box").value = item;
+            resultsBox.style.display = "none";
+            scrollToActivity(item);
+          };
+          resultsBox.appendChild(btn);
+        });
+        resultsBox.style.display = "flex";
+      } else {
+        resultsBox.style.display = "none";
+      }
+    }
+
+    function hideSuggestions() {
+      setTimeout(() => document.getElementById("search-results").style.display = "none", 200);
+    }
+
+    function scrollToActivity(title) {
+      const cards = document.querySelectorAll(".activity-card h3");
+      for (let card of cards) {
+        if (card.innerText.trim() === title) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.parentElement.style.backgroundColor = "#ff4e4e";
+          setTimeout(() => card.parentElement.style.backgroundColor = "#222", 1000);
+          break;
+        }
+      }
+    }
+
+    function openActivity(title, category, price, image) {
+  const params = new URLSearchParams({
+    title,
+    category,
+    price,
+    image: encodeURIComponent(image) 
+  });
+  window.location.href = "activity-details.html?" + params.toString();
+}
+
+
+    window.onload = function () {
+      const userLocationEl = document.getElementById("user-location");
+      const savedCity = localStorage.getItem("userCity");
+
+      if (savedCity) {
+        userLocationEl.innerText = "📍 " + savedCity;
+      } else if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition, showError);
+      } else {
+        userLocationEl.innerText = "📍 Location not supported";
+      }
+
+      function showPosition(position) {
+        let lat = position.coords.latitude;
+        let lon = position.coords.longitude;
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+          .then(res => res.json())
+          .then(data => {
+            let city = data.address.city || data.address.town || data.address.village || data.address.county || "Your City";
+            userLocationEl.innerText = "📍 " + city;
+            localStorage.setItem("userCity", city);
+          })
+          .catch(() => userLocationEl.innerText = "📍 Location error");
+      }
+
+      function showError() {
+        userLocationEl.innerText = "📍 Location unavailable";
+      }
+    };
+  </script>
+</body>
+</html>

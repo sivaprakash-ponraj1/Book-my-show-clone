@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book Tickets - BookMyShow Clone</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #121212;
+      color: white;
+    }
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      background: #1f1f1f;
+    }
+    .navbar .logo {
+      font-size: 24px;
+      color: #f55;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .navbar input {
+      width: 40%;
+      padding: 8px;
+      border-radius: 4px;
+      border: none;
+    }
+    .navbar .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    main {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #1f1f1f;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+      display: flex;
+      gap: 20px;
+    }
+    main img {
+      width: 300px;
+      height: 450px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    main .details {
+      flex: 1;
+    }
+    main h1 {
+      color: #f55;
+      margin-top: 0;
+    }
+    main p {
+      color: #ccc;
+    }
+    .theatre-buttons {
+      margin-top: 15px;
+    }
+    .theatre-btn {
+      background: #ff4757;
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      margin: 5px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      display: inline-block;
+    }
+    .theatre-btn:hover {
+      background: #ff6b81;
+    }
+    .theatre-btn.clicked {
+      background: #2ed573;
+      cursor: default;
+    }
+    .book-btn {
+      margin-top: 20px;
+      background: #f55;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .book-btn:hover {
+      background: #a51e25;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo" onclick="location.href='index.html'">BookMyShow</div>
+    <div class="nav-right">
+      <span class="location" id="user-location">📍 Detecting...</span>
+    </div>
+  </header>
+
+  <main id="movie-details"></main>
+
+  <script>
+    window.onload = function () {
+      const savedCity = localStorage.getItem("userCity");
+      if (savedCity) {
+        document.getElementById("user-location").innerText = "📍 " + savedCity;
+      } else if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition, showError);
+      } else {
+        document.getElementById("user-location").innerText = "📍 Location not supported";
+      }
+
+      const movies = {
+        spiderman: {
+          title: "Spider-Man: No Way Home",
+          genre: "Action | Adventure | Sci-Fi",
+          rating: "8.5 / 10",
+          description: "Peter Parker seeks help from Doctor Strange when his identity is exposed. But things go wrong when a spell tears the multiverse apart, bringing villains from different realities.",
+          img: "D:/FULL STACK MINI PROJECT/frontend/All images/spider img.jpg",
+          theatre: ["Nallappas Theatre, Perundurai","Mahalakshmi Theatre, Erode","Cinepolis, Coimbatore","Sri Krishna Theatre, Tiruppur"]
+        },
+        batman: {
+          title: "The Batman",
+          genre: "Action | Crime | Drama",
+          rating: "7.8 / 10",
+          description: "Batman uncovers corruption in Gotham City while facing the serial killer known as the Riddler, leading to shocking revelations about his own family.",
+          img: "D:/FULL STACK MINI PROJECT/frontend/All images/batman.jpg",
+          theatre: ["Mahalakshmi Theatre, Perundurai","Priya Theatre, Erode","VR Cinemas, Coimbatore","Vasantham Theatre, Tiruppur"]
+        },
+        dune: {
+          title: "Dune: Part Two",
+          genre: "Action | Adventure | Drama",
+          rating: "8.5 / 10",
+          description: "Paul Atreides joins the Fremen to seek revenge against the conspirators who destroyed his family, while facing visions of his future.",
+          img: "D:/FULL STACK MINI PROJECT/frontend/All images/dune 2.jpg",
+          theatre: ["Cosmo Cinema, Perundurai","RKS Theatre, Erode","PVR Cinemas, Coimbatore","Sri Murugan Theatre, Tiruppur"]
+        },
+        avengers: {title:"Avengers: Endgame",genre:"Action | Adventure | Sci-Fi",rating:"8.4 / 10",description:"The Avengers assemble once more to undo the devastation caused by Thanos.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/avengers.jpg",theatre:["Sapphire Cineplex, Perundurai","Mahalakshmi Theatre, Erode","Cinepolis, Coimbatore","RKS Theatre, Tiruppur"]},
+        pathaan: {title:"Pathaan",genre:"Action | Thriller",rating:"6.9 / 10",description:"A banished RAW agent takes on a terrorist group threatening India.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Pathaan.jpeg",theatre:["RKS Theatre, Perundurai","Priya Theatre, Erode","VR Cinemas, Coimbatore","Sri Krishna Theatre, Tiruppur"]},
+        jawan: {title:"Jawan",genre:"Action | Thriller | Crime",rating:"7.1 / 10",description:"A vigilante and his team hijack a metro train to expose corruption.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Jawan.jpeg",theatre:["Vasantham Theatre, Perundurai","Nallappas Theatre, Erode","Cinepolis, Coimbatore","Sri Murugan Theatre, Tiruppur"]},
+        jailer: {title:"Jailer",genre:"Action | Crime | Comedy",rating:"7.2 / 10",description:"A retired jailer goes on a violent rampage to save his son.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Jailer.jpeg",theatre:["Kandhaswamy Theatre, Perundurai","Priya Theatre, Erode","PVR Cinemas, Coimbatore","Sri Krishna Theatre, Tiruppur"]},
+        leo: {title:"Leo",genre:"Action | Thriller",rating:"7.4 / 10",description:"A cafe owner confronts his dark past after a violent gang attack.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/leo.jpeg",theatre:["Vasantham Theatre, Perundurai","RKS Theatre, Erode","VR Cinemas, Coimbatore","Sri Murugan Theatre, Tiruppur"]},
+        kgf2: {title:"KGF: Chapter 2",genre:"Action | Crime",rating:"8.3 / 10",description:"Rocky fights to maintain supremacy and fulfill his promise.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/KGFChapter2.jpeg",theatre:["RKS Theatre, Perundurai","Mahalakshmi Theatre, Erode","Cinepolis, Coimbatore","Sri Krishna Theatre, Tiruppur"]},
+        pushpa: {title:"Pushpa: The Rise",genre:"Action | Crime | Drama",rating:"7.6 / 10",description:"A smuggler rises in the red sandalwood syndicate.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Pushpa.jpeg",theatre:["Nallappas Theatre, Perundurai","Priya Theatre, Erode","PVR Cinemas, Coimbatore","Vasantham Theatre, Tiruppur"]},
+        bahubali2: {title:"Baahubali 2",genre:"Action | Fantasy | Historical",rating:"8.2 / 10",description:"Shivudu learns about his father's heroic past and seeks revenge.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Baahubali 2.jpeg",theatre:["Cosmo Cinema, Perundurai","RKS Theatre, Erode","Cinepolis, Coimbatore","Sri Murugan Theatre, Tiruppur"]},
+        lucifer: {title:"Lucifer",genre:"Action | Thriller | Crime",rating:"7.6 / 10",description:"Stephen must prevent a political power struggle.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Lucifer.jpeg",theatre:["Mahalakshmi Theatre, Perundurai","Priya Theatre, Erode","VR Cinemas, Coimbatore","Vasantham Theatre, Tiruppur"]},
+        minnalmurali: {title:"Minnal Murali",genre:"Action | Fantasy | Comedy",rating:"7.9 / 10",description:"A tailor gains superpowers after lightning strike.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Minnal Murali.jpeg",theatre:["Sapphire Cineplex, Perundurai","Nallappas Theatre, Erode","PVR Cinemas, Coimbatore","Sri Krishna Theatre, Tiruppur"]},
+        shershaah: {title:"Shershaah",genre:"Action | War | Drama",rating:"8.4 / 10",description:"The story of Captain Vikram Batra during Kargil War.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Shershaah.jpeg",theatre:["RKS Theatre, Perundurai","Priya Theatre, Erode","VR Cinemas, Coimbatore","Vasantham Theatre, Tiruppur"]},
+        gullyboy: {title:"Gully Boy",genre:"Musical | Drama",rating:"8.0 / 10",description:"A rapper from Mumbai slums chases his dream.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Gully Boy.jpeg",theatre:["Vasantham Theatre, Perundurai","Nallappas Theatre, Erode","Cinepolis, Coimbatore","Sri Murugan Theatre, Tiruppur"]},
+        drishyam: {title:"Drishyam",genre:"Thriller | Suspense | Crime",rating:"8.3 / 10",description:"A man covers up a crime to protect his family.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Drishyam.jpeg",theatre:["Cosmo Cinema, Perundurai","Mahalakshmi Theatre, Erode","PVR Cinemas, Coimbatore","Sri Krishna Theatre, Tiruppur"]},
+        suryavanshi: {title:"Sooryavanshi",genre:"Action | Thriller",rating:"6.5 / 10",description:"A top cop must stop a terrorist attack.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Sooryavanshi.jpeg",theatre:["Nallappas Theatre, Perundurai","Priya Theatre, Erode","Cinepolis, Coimbatore","Vasantham Theatre, Tiruppur"]},
+        sanju: {title:"Sanju",genre:"Biographical | Drama",rating:"7.7 / 10",description:"The life of Bollywood actor Sanjay Dutt.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Sanju.jpeg",theatre:["Mahalakshmi Theatre, Perundurai","RKS Theatre, Erode","VR Cinemas, Coimbatore","Sri Krishna Theatre, Tiruppur"]},
+        chichhore: {title:"Chhichhore",genre:"Comedy | Drama",rating:"8.3 / 10",description:"College friends reunite and recall their lessons from failure.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Chhichhore.jpeg",theatre:["Sapphire Cineplex, Perundurai","Priya Theatre, Erode","PVR Cinemas, Coimbatore","Sri Murugan Theatre, Tiruppur"]},
+        dangal: {title:"Dangal",genre:"Sports | Drama",rating:"8.3 / 10",description:"Mahavir Singh Phogat trains his daughters to be wrestlers.",img:"D:/FULL STACK MINI PROJECT/frontend/All images/Dangal.jpeg",theatre:["RKS Theatre, Perundurai","Nallappas Theatre, Erode","Cinepolis, Coimbatore","Vasantham Theatre, Tiruppur"]}
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const movieKey = params.get('movie');
+      const movie = movies[movieKey];
+      const container = document.getElementById('movie-details');
+
+      if (!movie) {
+        container.innerHTML = "<p>Movie not found.</p>";
+        return;
+      }
+
+      container.innerHTML = `
+        <img src="${movie.img}" alt="${movie.title}" />
+        <div class="details">
+          <h1>${movie.title}</h1>
+          <p><strong>Genre:</strong> ${movie.genre}</p>
+          <p><strong>Rating:</strong> ${movie.rating}</p>
+          <p>${movie.description}</p>
+          <div class="theatre-buttons">
+            ${movie.theatre.map(t => `<button class="theatre-btn">${t}</button>`).join("")}
+          </div>
+          <button class="book-btn" onclick="location.href='movie booking page.html?movie=${movieKey}'">Book Now</button>
+        </div>
+      `;
+
+      document.querySelectorAll(".theatre-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".theatre-btn").forEach(b => b.classList.remove("clicked"));
+          this.classList.add("clicked");
+        });
+      });
+    };
+
+    function showPosition(position) {
+      let lat = position.coords.latitude;
+      let lon = position.coords.longitude;
+      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+        .then(res => res.json())
+        .then(data => {
+          let city = data.address.city || data.address.town || data.address.village || "Your City";
+          document.getElementById("user-location").innerText = "📍 " + city;
+          localStorage.setItem("userCity", city);
+        })
+        .catch(() => {
+          document.getElementById("user-location").innerText = "📍 Location error";
+        });
+    }
+
+    function showError() {
+      document.getElementById("user-location").innerText = "📍 Location unavailable";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Seat Selection - BookMyShow</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; color: #fff; }
+  .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: #1f1f1f; border-bottom: 1px solid #333; }
+  .navbar .logo { font-size: 26px; color: #f55; font-weight: bold; cursor: pointer; }
+  .container { background: #1f1f1f; max-width: 750px; margin: 40px auto; padding: 30px; border-radius: 15px; box-shadow: 0 6px 25px rgba(0,0,0,0.7); }
+  h1 { color: #f55; text-align: center; margin-bottom: 15px; }
+  p { text-align: center; font-size: 16px; color: #ccc; }
+  label { display: block; font-size: 16px; margin-bottom: 10px; color: #bbb; }
+  input[type="number"] { width: 70px; padding: 8px; font-size: 16px; border-radius: 6px; border: 1px solid #333; background: #2a2a2a; color: white; margin-bottom: 25px; }
+  .seats { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; justify-content: center; margin-bottom: 25px; padding: 10px; }
+  .seat { background: #444; padding: 14px 0; text-align: center; border-radius: 8px; cursor: pointer; font-weight: bold; color: #fff; transition: background 0.25s, transform 0.2s; user-select: none; }
+  .seat:hover { background: #555; transform: scale(1.05); }
+  .seat.selected { background: #f55; transform: scale(1.1); }
+  .seat.booked { background: rgba(126, 7, 7, 0.31) !important; cursor: not-allowed; }
+  #total { font-size: 22px; font-weight: bold; text-align: center; color: #f55; margin-bottom: 20px; }
+  button { background: #f55; border: none; color: white; padding: 16px 36px; border-radius: 12px; font-size: 20px; cursor: pointer; display: block; margin: 0 auto; transition: background 0.3s; }
+  button:hover { background: #a51e25; }
+</style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo" onclick="location.href='index.html'">BookMyShow</div>
+  </header>
+
+  <div class="container">
+    <h1 id="movie-name">Movie Name</h1>
+    <p>Price per ticket: <span id="price">₹0</span></p>
+    <label for="ticket-count">Select number of tickets:</label>
+    <input type="number" id="ticket-count" min="1" max="10" value="1" />
+    <div class="seats" id="seats-container"></div>
+    <p id="total">Total amount: ₹0</p>
+    <button id="confirm-btn" type="button">Confirm & Proceed</button>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const movieKey = urlParams.get("movie");
+
+    // All movies and prices (add all movies here as in your Book Now page)
+    const movies = {
+      spiderman: { name: "Spider-Man: No Way Home", price: 500 },
+      batman: { name: "The Batman", price: 450 },
+      dune: { name: "Dune: Part Two", price: 550 },
+      avengers: { name: "Avengers: Endgame", price: 500 },
+      pathaan: { name: "Pathaan", price: 480 },
+      jawan: { name: "Jawan", price: 500 },
+      jailer: { name: "Jailer", price: 470 },
+      leo: { name: "Leo", price: 490 },
+      kgf2: { name: "KGF: Chapter 2", price: 500 },
+      pushpa: { name: "Pushpa: The Rise", price: 460 },
+      bahubali2: { name: "Baahubali 2", price: 480 },
+      lucifer: { name: "Lucifer", price: 470 },
+      minnalmurali: { name: "Minnal Murali", price: 460 },
+      shershaah: { name: "Shershaah", price: 500 },
+      gullyboy: { name: "Gully Boy", price: 450 },
+      drishyam: { name: "Drishyam", price: 470 },
+      suryavanshi: { name: "Sooryavanshi", price: 460 },
+      sanju: { name: "Sanju", price: 450 },
+      chichhore: { name: "Chhichhore", price: 470 },
+      dangal: { name: "Dangal", price: 480 }
+    };
+
+    const movie = movies[movieKey] || movies["spiderman"];
+    const movieName = movie.name;
+    const pricePerTicket = movie.price;
+
+    document.getElementById("movie-name").textContent = movieName;
+    document.getElementById("price").textContent = `₹${pricePerTicket}`;
+
+    const ticketCountEl = document.getElementById("ticket-count");
+    const totalEl = document.getElementById("total");
+    const seatsContainer = document.getElementById("seats-container");
+    const confirmBtn = document.getElementById("confirm-btn");
+
+    const rows = ['A','B','C','D','E'];
+    const seatsPerRow = [7,7,7,7,7];
+    let seatElements = [];
+
+    function generateSeats() {
+      seatsContainer.innerHTML = '';
+      seatElements = [];
+      const bookedData = JSON.parse(localStorage.getItem("bookedSeats")) || {};
+      const bookedSeats = bookedData[movieName] || [];
+
+      for (let r = 0; r < rows.length; r++) {
+        for (let s = 1; s <= seatsPerRow[r]; s++) {
+          const seatId = rows[r] + s;
+          const seat = document.createElement('div');
+          seat.classList.add('seat');
+          seat.textContent = seatId;
+          if (bookedSeats.includes(seatId)) seat.classList.add("booked");
+          seatsContainer.appendChild(seat);
+          seatElements.push(seat);
+          if(!bookedSeats.includes(seatId)){
+            seat.addEventListener('click', () => {
+              if (seat.classList.contains('selected')) seat.classList.remove('selected');
+              else {
+                const selectedCount = seatElements.filter(el => el.classList.contains('selected')).length;
+                if(selectedCount < parseInt(ticketCountEl.value)) seat.classList.add('selected');
+                else alert(`You can select only ${ticketCountEl.value} seats.`);
+              }
+              updateTotal();
+            });
+          }
+        }
+      }
+    }
+
+    function updateTotal() {
+      const count = parseInt(ticketCountEl.value);
+      totalEl.textContent = `Total amount: ₹${count * pricePerTicket}`;
+      const selected = seatElements.filter(seat => seat.classList.contains('selected'));
+      if(selected.length > count) selected.slice(count).forEach(seat => seat.classList.remove('selected'));
+    }
+
+    ticketCountEl.addEventListener('input', updateTotal);
+
+    confirmBtn.addEventListener('click', () => {
+      const selectedSeats = seatElements.filter(seat => seat.classList.contains('selected')).map(s => s.textContent);
+      if(selectedSeats.length !== parseInt(ticketCountEl.value)) {
+        alert(`Please select exactly ${ticketCountEl.value} seats.`);
+        return;
+      }
+      const totalAmount = parseInt(ticketCountEl.value) * pricePerTicket;
+
+      const bookedData = JSON.parse(localStorage.getItem("bookedSeats")) || {};
+      bookedData[movieName] = (bookedData[movieName] || []).concat(selectedSeats);
+      localStorage.setItem("bookedSeats", JSON.stringify(bookedData));
+
+      const url = `payment.html?movie=${encodeURIComponent(movieName)}&amount=${totalAmount}&seats=${encodeURIComponent(selectedSeats.join(','))}`;
+      window.location.href = url;
+    });
+
+    generateSeats();
+    updateTotal();
+  </script>
+</body>
+</html>

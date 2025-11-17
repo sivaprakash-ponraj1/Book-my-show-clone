@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payment - BookMyShow</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #121212;
+      color: #fff;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .payment-container {
+      background: #1f1f1f;
+      border-radius: 15px;
+      max-width: 780px;
+      width: 100%;
+      padding: 30px 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 28px;
+      color: #f55;
+    }
+
+    .info-box {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .event-name {
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffd700;
+    }
+
+    .seat-list {
+      margin-top: 5px;
+      font-size: 16px;
+      color: #ccc;
+    }
+
+    .total-amount {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 600;
+      margin: 25px 0;
+      color: #f55;
+    }
+
+    .payment-options {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .payment-options button {
+      padding: 12px 22px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      background: #333;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.3s;
+    }
+
+    .payment-options button img {
+      width: 20px;
+      height: 20px;
+    }
+
+    .payment-options button.active,
+    .payment-options button:hover {
+      background: #f55;
+      box-shadow: 0 6px 15px rgba(255, 85, 85, 0.6);
+    }
+
+    .form-container {
+      background: #2a2a2a;
+      padding: 25px;
+      border-radius: 12px;
+    }
+
+    .form-container input {
+      width: 100%;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 8px;
+      border: none;
+      background: #1f1f1f;
+      color: white;
+      font-size: 16px;
+    }
+
+    .form-container input::placeholder {
+      color: #aaa;
+    }
+
+    .form-container button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 50px;
+      background: #f55;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .form-container button:hover {
+      background: #a51e25;
+      box-shadow: 0 6px 15px rgba(255, 85, 85, 0.4);
+    }
+
+    .netbanking-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .net-bank {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      background: #1f1f1f;
+      transition: 0.3s;
+    }
+
+    .net-bank.selected,
+    .net-bank:hover {
+      border-color: #ffd700;
+      background: #333;
+    }
+
+    .bank-details {
+      display: none;
+      margin-top: 15px;
+    }
+
+    .invalid {
+      border: 2px solid red !important;
+    }
+
+    @media (max-width: 600px) {
+      .payment-options {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .payment-options button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="payment-container">
+  <h2>Choose Your Payment Method</h2>
+
+  <div class="info-box">
+    <div class="event-name" id="event-name">Movie/Event Name</div>
+    <div class="seat-list" id="seat-list">Seats: A1, A2</div>
+  </div>
+
+  <div class="total-amount" id="total-amount">Total Amount: ₹0.00</div>
+
+  <div class="payment-options">
+    <button class="active" data-mode="card"><img src="https://cdn-icons-png.flaticon.com/512/196/196561.png" alt="Card" />Card</button>
+    <button data-mode="upi"><img src="https://cdn-icons-png.flaticon.com/512/5977/5977574.png" alt="UPI" />UPI</button>
+    <button data-mode="netbanking"><img src="https://cdn-icons-png.flaticon.com/512/3416/3416028.png" alt="Bank" />Net Banking</button>
+    <button data-mode="qr"><img src="https://cdn-icons-png.flaticon.com/512/1045/1045389.png" alt="QR" />QR Code</button>
+  </div>
+
+  <div class="form-container" id="payment-form">
+    <div class="mode card-mode">
+      <input type="text" placeholder="Card Number" />
+      <input type="text" placeholder="Expiry MM/YY" />
+      <input type="text" placeholder="CVV" />
+      <button id="pay-btn">Pay</button>
+    </div>
+
+    <div class="mode upi-mode" style="display:none;">
+      <input type="text" placeholder="Enter UPI ID (e.g., yourid@upi)" />
+      <button id="upi-pay-btn">Pay</button>
+    </div>
+
+    <div class="mode netbanking-mode" style="display:none;">
+      <div class="netbanking-options">
+        <div class="net-bank selected" data-bank="HDFC">HDFC</div>
+        <div class="net-bank" data-bank="ICICI">ICICI</div>
+        <div class="net-bank" data-bank="SBI">SBI</div>
+        <div class="net-bank" data-bank="Others">Others</div>
+      </div>
+      <div class="bank-details">
+        <input type="text" placeholder="Bank Username / Account No." />
+        <input type="password" placeholder="Password / PIN" />
+      </div>
+      <button id="netbank-pay-btn">Pay</button>
+    </div>
+
+    <div class="mode qr-mode" style="display:none;">
+      <p style="text-align:center;font-weight:bold;">Scan the QR Code with any UPI app</p>
+      <img src="D:\FULL STACK MINI PROJECT\frontend\All images\qrcode.jpg" alt="QR Code" style="display:block;margin:20px auto;width:150px;border-radius:10px;" />
+      <button id="qr-pay-btn">I have Paid</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  // ✅ Check both 'movie' and 'event' parameters
+  const movieName = urlParams.get('movie') || urlParams.get('event') || 'Movie/Event';
+  const amount = urlParams.get('amount') || 0;
+  const seats = urlParams.get('seats') || '-';
+
+  document.getElementById('event-name').textContent = movieName;
+  document.getElementById('seat-list').textContent = `Seats: ${seats}`;
+  document.getElementById('total-amount').textContent = `Total Amount: ₹${Number(amount).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+
+  const buttons = document.querySelectorAll('.payment-options button');
+  const modes = document.querySelectorAll('.mode');
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const mode = btn.dataset.mode;
+      modes.forEach(m => m.style.display = 'none');
+      document.querySelector(`.${mode}-mode`).style.display = 'block';
+      if (mode === 'netbanking') document.querySelector('.bank-details').style.display = 'block';
+    });
+  });
+
+  const netBanks = document.querySelectorAll('.net-bank');
+  const bankDetailsForm = document.querySelector('.bank-details');
+
+  netBanks.forEach(bank => {
+    bank.addEventListener('click', () => {
+      netBanks.forEach(b => b.classList.remove('selected'));
+      bank.classList.add('selected');
+      bankDetailsForm.style.display = 'block';
+    });
+  });
+
+  function redirectSuccess(method, extra = '') {
+  let bookedData = JSON.parse(localStorage.getItem("bookedSeats")) || {};
+  if (!bookedData[movieName]) bookedData[movieName] = [];
+  const selectedSeats = seats.split(",");
+  bookedData[movieName].push(...selectedSeats);
+  bookedData[movieName] = [...new Set(bookedData[movieName])];
+  localStorage.setItem("bookedSeats", JSON.stringify(bookedData));
+
+  // ✅ Corrected URL to always send either 'movie' or 'event'
+  const paramName = urlParams.get('movie') ? 'movie' : 'event';
+  const url = `success.html?amount=${amount}&method=${method}&${paramName}=${encodeURIComponent(movieName)}&seats=${encodeURIComponent(seats)}&extra=${encodeURIComponent(extra)}`;
+  window.location.href = url;
+}
+
+
+  document.getElementById('pay-btn').addEventListener('click', () => {
+    const [card, expiry, cvv] = document.querySelectorAll('.card-mode input');
+    [card, expiry, cvv].forEach(i => i.classList.remove('invalid'));
+    if (!/^\d{16}$/.test(card.value)) { card.classList.add('invalid'); alert('Invalid Card Number'); return; }
+    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry.value)) { expiry.classList.add('invalid'); alert('Invalid Expiry'); return; }
+    if (!/^\d{3}$/.test(cvv.value)) { cvv.classList.add('invalid'); alert('Invalid CVV'); return; }
+    redirectSuccess('Card');
+  });
+
+  document.getElementById('upi-pay-btn').addEventListener('click', () => {
+    const upi = document.querySelector('.upi-mode input');
+    upi.classList.remove('invalid');
+    if (!/^[\w.-]+@[\w]+$/.test(upi.value)) { upi.classList.add('invalid'); alert('Invalid UPI'); return; }
+    redirectSuccess('UPI', upi.value);
+  });
+
+  document.getElementById('netbank-pay-btn').addEventListener('click', () => {
+    const bank = document.querySelector('.net-bank.selected').dataset.bank;
+    const [username, password] = bankDetailsForm.querySelectorAll('input');
+    [username, password].forEach(i => i.classList.remove('invalid'));
+    if (username.value.trim() === '') { username.classList.add('invalid'); alert('Enter username'); return; }
+    if (password.value.trim() === '') { password.classList.add('invalid'); alert('Enter password'); return; }
+    redirectSuccess('NetBanking', bank);
+  });
+
+  document.getElementById('qr-pay-btn').addEventListener('click', () => redirectSuccess('QR'));
+</script>
+
+</body>
+</html>

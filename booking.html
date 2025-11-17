@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Event Booking - BookMyShow</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: white;
+    margin: 0;
+    padding: 20px;
+  }
+  .container {
+    background: #1e1e1e;
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 20px 30px;
+    border-radius: 10px;
+  }
+  h1 {
+    color: #ff4e4e;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 8px;
+    font-weight: bold;
+  }
+  input[type="number"] {
+    width: 60px;
+    padding: 5px;
+    font-size: 16px;
+  }
+  .seats {
+    margin-top: 15px;
+    margin-bottom: 20px;
+  }
+  .seat {
+    background-color: #444;
+    margin: 5px 5px 0 0;
+    padding: 12px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: inline-block;
+    user-select: none;
+  }
+  .seat.selected {
+    background-color: #ff4e4e;
+  }
+  .seat.disabled {
+    background-color: #333;
+    cursor: not-allowed;
+  }
+  #total {
+    font-size: 18px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  button {
+    background-color: #ff4e4e;
+    border: none;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    display: block;
+    margin: 0 auto;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background-color: #e04343;
+  }
+  .note {
+    text-align: center;
+    color: #ccc;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1 id="event-name">Event Name</h1>
+
+  <div>
+    <p>Price per ticket: <span id="price">₹0</span></p>
+  </div>
+
+  <label for="ticket-count">Select number of tickets:</label>
+  <input type="number" id="ticket-count" min="1" max="10" value="1" />
+
+  <p class="note">Select up to <span id="max-seats">10</span> seats</p>
+
+  <div class="seats" id="seats-container">
+  
+  </div>
+
+  <p id="total">Total amount: ₹0</p>
+
+  <button id="confirm-btn" type="button">Confirm & Proceed</button>
+</div>
+
+<script>
+ 
+  const eventPrices = {
+    "Music Concert": 500,
+    "Food Festival": 300,
+    "Art Exhibition": 200,
+    "Comedy Night": 250,
+    "Dance Workshop": 400,
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const eventName = params.get("event") || "Music Concert";
+  const pricePerTicket = eventPrices[eventName] || 250;
+
+  
+  const eventNameEl = document.getElementById("event-name");
+  const priceEl = document.getElementById("price");
+  const ticketCountEl = document.getElementById("ticket-count");
+  const totalEl = document.getElementById("total");
+  const seatsContainer = document.getElementById("seats-container");
+  const maxSeatsEl = document.getElementById("max-seats");
+  const confirmBtn = document.getElementById("confirm-btn");
+
+  const maxSeats = 10;
+
+  eventNameEl.textContent = eventName;
+  priceEl.textContent = `₹${pricePerTicket}`;
+  maxSeatsEl.textContent = maxSeats;
+
+  const rows = ['A','B','C','D','E'];
+  const seatsPerRow = [7,7,7,7,3];
+  let seatElements = [];
+
+  function generateSeats() {
+    seatsContainer.innerHTML = '';
+    seatElements = [];
+
+    for(let r = 0; r < rows.length; r++) {
+      for(let s = 1; s <= seatsPerRow[r]; s++) {
+        const seat = document.createElement('div');
+        seat.classList.add('seat');
+        seat.textContent = rows[r] + s;
+        seat.dataset.seatId = rows[r] + s;
+        seatsContainer.appendChild(seat);
+        seatElements.push(seat);
+
+        seat.addEventListener('click', () => {
+          if(seat.classList.contains('disabled')) return;
+
+          if(seat.classList.contains('selected')) {
+            seat.classList.remove('selected');
+            updateSelectedSeats();
+          } else {
+            const selectedCount = seatElements.filter(el => el.classList.contains('selected')).length;
+            if(selectedCount < parseInt(ticketCountEl.value)) {
+              seat.classList.add('selected');
+              updateSelectedSeats();
+            } else {
+              alert(`You can select only up to ${ticketCountEl.value} seats.`);
+            }
+          }
+        });
+      }
+     
+      const br = document.createElement('br');
+      seatsContainer.appendChild(br);
+    }
+  }
+
+  function updateTotal() {
+    const count = parseInt(ticketCountEl.value);
+    const totalAmount = count * pricePerTicket;
+    totalEl.textContent = `Total amount: ₹${totalAmount}`;
+  }
+
+  function updateSelectedSeats() {
+    const selectedSeats = seatElements.filter(el => el.classList.contains('selected'));
+    if(selectedSeats.length > parseInt(ticketCountEl.value)) {
+      selectedSeats[selectedSeats.length - 1].classList.remove('selected');
+      alert(`You can select only up to ${ticketCountEl.value} seats.`);
+    }
+  }
+
+  ticketCountEl.addEventListener('input', () => {
+    let val = parseInt(ticketCountEl.value);
+    if(isNaN(val) || val < 1) {
+      ticketCountEl.value = 1;
+      val = 1;
+    }
+    if(val > maxSeats) {
+      ticketCountEl.value = maxSeats;
+      val = maxSeats;
+    }
+    updateTotal();
+
+    
+    const selectedSeats = seatElements.filter(el => el.classList.contains('selected'));
+    if(selectedSeats.length > val) {
+      for(let i = val; i < selectedSeats.length; i++) {
+        selectedSeats[i].classList.remove('selected');
+      }
+    }
+  });
+
+  confirmBtn.addEventListener('click', () => {
+    const selectedSeats = seatElements.filter(el => el.classList.contains('selected')).map(el => el.textContent);
+    if(selectedSeats.length !== parseInt(ticketCountEl.value)) {
+      alert(`Please select exactly ${ticketCountEl.value} seats.`);
+      return;
+    }
+
+    const totalAmount = ticketCountEl.value * pricePerTicket;
+    console.log("Redirecting to payment page with:");
+    console.log("Event:", eventName);
+    console.log("Amount:", totalAmount);
+    console.log("Seats:", selectedSeats.join(','));
+
+    
+    const url = `payment.html?event=${encodeURIComponent(eventName)}&amount=${totalAmount}&seats=${encodeURIComponent(selectedSeats.join(','))}`;
+    window.location.href = url;
+  });
+
+  
+  generateSeats();
+  updateTotal();
+</script>
+
+</body>
+</html>

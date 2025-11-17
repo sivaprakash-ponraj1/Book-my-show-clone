@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>BookMyShow Clone - Welcome</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        
+        .navbar {
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+    padding: 10px 50px;
+    background: #1f1f1f;
+    color: white;
+}
+
+.logo {
+    font-size: 36px; 
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: white;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .location {
+            margin-right: 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .signin {
+            text-decoration: none;
+            background-color: #e50914;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        
+        .hero-slider {
+            position: relative;
+            width: 100%;
+            height: 650px;
+            overflow: hidden;
+        }
+
+        .slider-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .slider-image.active {
+            opacity: 1;
+        }
+        
+        .slider-text-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+            z-index: 10;
+        }
+        
+        .slider-text-overlay h1 {
+            font-size: 60px;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .slider-text-overlay p {
+            font-size: 20px;
+            margin-top: 10px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+
+        .hero-buttons {
+            margin-top: 30px;
+        }
+        
+        .primary {
+            background-color: #e50914;
+            color: #ffffff;
+            padding: 12px 25px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-decoration: none;
+            margin-right: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .secondary {
+            background-color: transparent;
+            color: #cccccc;
+            border: 1px solid #cccccc;
+            padding: 12px 25px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: border-color 0.3s, color 0.3s;
+        }
+        
+        .primary:hover { background-color: #f40612; }
+        .secondary:hover { border-color: #e50914; color: #e50914; }
+
+       
+        .main-content {
+            padding: 80px 20px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .main-content h2 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            color: #e50914;
+        }
+
+        .main-content p {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        footer {
+            background-color:#1f1f1f;
+            color:#fff;
+            padding:40px 20px;
+        }
+        
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none; justify-content: center; align-items: center; z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: #fff; padding: 20px; border-radius: 8px; width: 90%;
+            max-width: 600px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); position: relative;
+        }
+        
+        .modal-close {
+            position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #333;
+        }
+        
+        .modal-search {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;
+            box-sizing: border-box; margin-bottom: 20px; color: #333;
+        }
+        
+        .popular-cities {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px; text-align: center;
+        }
+        
+        .city-card {
+            cursor: pointer; padding: 10px; border: 1px solid #eee; border-radius: 8px;
+            transition: background-color 0.2s; background-color: #f9f9f9;
+        }
+
+        .city-card:hover { background-color: #e0e0e0; }
+
+        .city-card p { margin: 0; font-size: 14px; color: #333; }
+
+        .detect-location-btn p { color: #e50914; margin: 0; }
+
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="logo">BookMyShow</div>
+        
+    </header>
+    
+    <div class="hero-slider">
+        <div class="slider-image active" style="background-image: url('All images/Indian-cinema.webp');"></div>
+        <div class="slider-image" style="background-image: url('All images/Bollywood.webp');"></div>
+        <div class="slider-image" style="background-image: url('All images/bg3.webp');"></div>
+         <div class="slider-image" style="background-image: url('All images/tamil.jpg');"></div>
+          <div class="slider-image" style="background-image: url('All images/malayalam.webp');"></div>
+        <div class="slider-text-overlay">
+            <h1>Your Ultimate Entertainment Destination</h1>
+            <p>Book tickets for the latest movies, live events, sports matches, and exclusive shows.</p>
+            <div class="hero-buttons">
+                <a href="signin.html" class="primary">Sign In to Explore</a>
+                <a href="signup.html" class="secondary">Sign Up Now</a>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <div id="city-modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <input type="text" placeholder="Search for your city" class="modal-search" />
+            <a class="detect-location-btn" onclick="detectLocation()"><p>📍 Detect my location</p></a>
+            <hr />
+            <h4>Popular Cities</h4>
+            <div class="popular-cities">
+                <div class="city-card" onclick="selectCity('Mumbai')"><p>Mumbai</p></div>
+                <div class="city-card" onclick="selectCity('Delhi-NCR')"><p>Delhi-NCR</p></div>
+                <div class="city-card" onclick="selectCity('Bengaluru')"><p>Bengaluru</p></div>
+                <div class="city-card" onclick="selectCity('Hyderabad')"><p>Hyderabad</p></div>
+                <div class="city-card" onclick="selectCity('Ahmedabad')"><p>Ahmedabad</p></div>
+                <div class="city-card" onclick="selectCity('Chennai')"><p>Chennai</p></div>
+                <div class="city-card" onclick="selectCity('Kolkata')"><p>Kolkata</p></div>
+                <div class="city-card" onclick="selectCity('Pune')"><p>Pune</p></div>
+                <div class="city-card" onclick="selectCity('Surat')"><p>Surat</p></div>
+                <div class="city-card" onclick="selectCity('Jaipur')"><p>Jaipur</p></div>
+                <div class="city-card" onclick="selectCity('Lucknow')"><p>Lucknow</p></div>
+                <div class="city-card" onclick="selectCity('Patna')"><p>Patna</p></div>
+                <div class="city-card" onclick="selectCity('Bhopal')"><p>Bhopal</p></div>
+                <div class="city-card" onclick="selectCity('Indore')"><p>Indore</p></div>
+                <div class="city-card" onclick="selectCity('Chandigarh')"><p>Chandigarh</p></div>
+            </div>
+            <a href="#" style="display: block; text-align: center; margin-top: 15px;" onclick="showViewAllAlert()">View All Cities</a>
+        </div>
+    </div>
+
+    <footer style="background-color:#1f1f1f; color:#fff; padding:40px 20px;">
+        <div style="max-width:1200px; margin:auto;">
+            <div style="display:flex; justify-content:space-around; margin-bottom:20px; text-align:center;">
+                <div><span style="font-size:18px;">🎧</span><p>24/7 CUSTOMER CARE</p></div>
+                <div><span style="font-size:18px;">🎟️</span><p>RESEND BOOKING CONFIRMATION</p></div>
+                <div><span style="font-size:18px;">📩</span><p>SUBSCRIBE TO THE NEWSLETTER</p></div>
+            </div>
+            <hr style="border: 0.5px solid #333; margin:20px 0;">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; text-align:left; margin-bottom:30px;">
+                <div><h4 style="color:#fff;">COUNTRIES</h4><p>Indonesia | Singapore | UAE | Sri Lanka | West Indies</p></div>
+                <div><h4 style="color:#fff;">HELP</h4><p>About Us | Contact Us | Current Openings | Press Release | Privacy Policy | FAQs</p></div>
+                <div><h4 style="color:#fff;">BOOKMYSHOW EXCLUSIVES</h4><p>Watch Guide | Superstar | Corporate Vouchers | Gift Cards | List My Show | Offers | Stream</p></div>
+            </div>
+            <div style="text-align:center;"><h2 style="color:#fff;"><span style="color:#fff;">book</span><span style="color:red;">my</span><span style="color:#fff;">show</span></h2></div>
+            <p style="text-align:center; font-size:13px; color:#aaa;">Copyright © 2025 BookMyShow Clone. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+      
+        const sliderImages = document.querySelectorAll('.slider-image');
+        let currentImage = 0;
+
+        function changeImage() {
+            sliderImages[currentImage].classList.remove('active');
+            currentImage = (currentImage + 1) % sliderImages.length;
+            sliderImages[currentImage].classList.add('active');
+        }
+
+        setInterval(changeImage, 5000); 
+        
+        
+        const userLocationSpan = document.getElementById("user-location");
+        const cityModalOverlay = document.getElementById("city-modal-overlay");
+        const searchInput = document.querySelector('.modal-search');
+        const cityCards = document.querySelectorAll('.city-card');
+
+        function openModal() {
+            cityModalOverlay.style.display = 'flex';
+            setTimeout(() => searchInput.focus(), 100);
+        }
+
+        function closeModal() {
+            cityModalOverlay.style.display = 'none';
+            searchInput.value = '';
+            cityCards.forEach(card => card.style.display = 'block');
+        }
+
+        function selectCity(cityName) {
+            localStorage.setItem("userCity", cityName);
+            userLocationSpan.innerText = "📍 " + cityName;
+            closeModal();
+        }
+
+        function showViewAllAlert() {
+            alert("This feature is under development! Please select a city from the popular list.");
+        }
+
+        function detectLocation() {
+            closeModal();
+            userLocationSpan.innerText = "📍 Detecting...";
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, showError);
+            } else {
+                userLocationSpan.innerText = "📍 Location not supported";
+            }
+        }
+
+        function showPosition(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+                .then(res => res.json())
+                .then(data => {
+                    const city = data.address.city || data.address.town || data.address.village || "Your City";
+                    selectCity(city);
+                })
+                .catch(err => {
+                    userLocationSpan.innerText = "📍 Location error";
+                });
+        }
+
+        function showError(error) {
+            userLocationSpan.innerText = "📍 Location unavailable";
+        }
+
+        function filterCities() {
+            const searchText = searchInput.value.toLowerCase();
+            cityCards.forEach(card => {
+                const cityName = card.querySelector('p').innerText.toLowerCase();
+                card.style.display = cityName.includes(searchText) ? 'block' : 'none';
+            });
+        }
+
+        searchInput.addEventListener('input', filterCities);
+
+        window.onload = function () {
+            const savedCity = localStorage.getItem("userCity");
+            if (savedCity) {
+                userLocationSpan.innerText = "📍 " + savedCity;
+            } else {
+                openModal();
+            }
+        };
+
+        
+        const suggestions = [
+            { name: "Spider-Man: No Way Home", page: "movie book now.html?movie=spiderman" },
+            { name: "The Batman", page: "movie book now.html?movie=batman" },
+            { name: "Dune: Part Two", page: "movie book now.html?movie=dune" },
+            { name: "Avengers: Endgame", page: "movie-book-now.html?movie=avengers" },
+            { name: "Oppenheimer", page: "movie book now.html?movie=oppenheimer" },
+            { name: "Barbie", page: "movie book now.html?movie=barbie" },
+            { name: "Jawan", page: "movie book now.html?movie=jawan" },
+            { name: "Loki Season 2", page: "movie book now.html?movie=loki" }
+        ];
+
+        const suggestionsBox = document.getElementById('search-suggestions');
+
+        function showSuggestions(query) {
+            if (!query.trim()) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            const filtered = suggestions.filter(item =>
+                item.name.toLowerCase().includes(query.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            suggestionsBox.innerHTML = filtered
+                .map(item =>
+                    `<button class="suggestion-btn" onclick="location.href='${item.page}'">
+                        ${item.name}
+                    </button>`
+                )
+                .join('');
+            suggestionsBox.style.display = 'block';
+        }
+
+        function hideSuggestions() {
+            setTimeout(() => {
+                suggestionsBox.style.display = 'none';
+            }, 150);
+        }
+    </script>
+</body>
+</html>

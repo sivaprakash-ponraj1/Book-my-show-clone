@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Activity Details – BookMyShow Clone</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: white;
+    }
+
+    header {
+      background-color: #1c1c1c;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+      height: 60px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+
+    header .logo {
+      color: #ff4e4e;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    nav.menu {
+      background-color: #121212;
+      padding: 12px 0;
+      display: flex;
+      justify-content: center;
+      border-bottom: 1px solid #333;
+      gap: 20px;
+    }
+
+    nav.menu button.menu-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-bottom: 2px solid transparent;
+      transition: 0.3s ease;
+    }
+    nav.menu button.menu-btn:hover,
+    nav.menu button.menu-btn.active {
+      color: #ff4e4e;
+      border-bottom: 2px solid #ff4e4e;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 30px auto;
+      background-color: #1e1e1e;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(255,78,78,0.5);
+      text-align: center;
+    }
+
+    .info h1 {
+      color: white;
+      margin-bottom: 10px;
+    }
+    .info p {
+      margin: 6px 0;
+      color: #bbb;
+    }
+
+    .book-btn {
+      background-color: #ff4e4e;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-top: 15px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+    .book-btn:hover {
+      background-color: #e03535;
+    }
+
+    .extra-info {
+      margin-top: 25px;
+      background-color: #222;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+    .extra-info h3 {
+      color: #ff4e4e;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" onclick="location.href='index1.html'">BookMyShow</div>
+    <div class="location" id="user-location">📍 Detecting...</div>
+  </header>
+
+  <nav class="menu">
+    <button class="menu-btn" onclick="location.href='movies.html'">Movies</button>
+    <button class="menu-btn" onclick="location.href='stream.html'">Stream</button>
+    <button class="menu-btn" onclick="location.href='events.html'">Events</button>
+    <button class="menu-btn active" onclick="location.href='activities.html'">Activities</button>
+  </nav>
+
+  <main class="container">
+    <div class="info">
+      <h1 id="activity-title"></h1>
+      <p><strong>Category:</strong> <span id="activity-category"></span></p>
+      <p><strong>Price:</strong> ₹<span id="activity-price"></span></p>
+      <p><strong>Location:</strong> <span id="activity-location" style="color:#0f0;">Detecting...</span></p>
+      <p><strong>Timings:</strong> <span id="activity-time">10:00 AM - 7:00 PM</span></p>
+      <button class="book-btn" id="book-btn">Book Now</button>
+    </div>
+
+    <div class="extra-info">
+      <h3>About this Activity</h3>
+      <p id="activity-desc">
+        Enjoy an exciting experience with thrilling rides, family-friendly attractions, and a great atmosphere.
+      </p>
+    </div>
+  </main>
+
+  <script>
+  
+    const params = new URLSearchParams(window.location.search);
+    document.getElementById("activity-title").textContent = params.get("title");
+    document.getElementById("activity-category").textContent = params.get("category");
+    document.getElementById("activity-price").textContent = params.get("price");
+    document.getElementById("activity-desc").textContent = params.get("desc") || "Enjoy an exciting experience with thrilling rides, family-friendly attractions, and a great atmosphere.";
+
+    
+    window.onload = function () {
+      const savedCity = localStorage.getItem("userCity") || "Perundurai";
+      document.getElementById("user-location").textContent = "📍 " + savedCity;
+      document.getElementById("activity-location").textContent = savedCity;
+    };
+
+   
+    document.getElementById("book-btn").addEventListener("click", function() {
+      const title = encodeURIComponent(params.get("title"));
+      const price = encodeURIComponent(params.get("price"));
+      window.location.href = `payment.html?event=${title}&amount=${price}`;
+    });
+  </script>
+
+</body>
+</html>
